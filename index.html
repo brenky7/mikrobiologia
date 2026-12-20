@@ -1,0 +1,988 @@
+<title>Kvíz z mikrobiológie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Rozloženie: jeden stĺpec ako laboratórny protokol; témy sú Petriho misky, ktorých okraj sa plní správnymi a chybnými odpoveďami. */
+:root {
+  --bg: #edf1ef;
+  --surface: #ffffff;
+  --surface-2: #f4f7f5;
+  --line: #d3ddd9;
+  --line-strong: #b4c4be;
+  --ink: #16201d;
+  --muted: #55645e;
+  --accent: #5b2d84;          /* kryštálová violeť */
+  --accent-ink: #ffffff;
+  --accent-soft: #f1e9f8;
+  --ok: #1b7646;
+  --ok-soft: #e2f2e8;
+  --bad: #b3263a;             /* safranín */
+  --bad-soft: #fae6e9;
+  --warn: #8a5800;
+  --warn-soft: #fbf0da;
+  --warn-line: #dfbb72;
+  --track: #e8dec6;           /* agar */
+  --shadow: 0 1px 2px rgba(22, 32, 29, .06);
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", Arial, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1513; --surface: #171f1c; --surface-2: #1c2522; --line: #2a3632; --line-strong: #3b4a45;
+    --ink: #e3ebe7; --muted: #94a39e;
+    --accent: #bb98e3; --accent-ink: #1b1027; --accent-soft: #2a2238;
+    --ok: #52c58c; --ok-soft: #15301f; --bad: #ff8d99; --bad-soft: #3a1b21;
+    --warn: #e8b65a; --warn-soft: #33270f; --warn-line: #6e5626;
+    --track: #393426; --shadow: none;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1513; --surface: #171f1c; --surface-2: #1c2522; --line: #2a3632; --line-strong: #3b4a45;
+  --ink: #e3ebe7; --muted: #94a39e;
+  --accent: #bb98e3; --accent-ink: #1b1027; --accent-soft: #2a2238;
+  --ok: #52c58c; --ok-soft: #15301f; --bad: #ff8d99; --bad-soft: #3a1b21;
+  --warn: #e8b65a; --warn-soft: #33270f; --warn-line: #6e5626;
+  --track: #393426; --shadow: none;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Horná lišta */
+claude-header, .topbar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 10px;
+  padding-inline: max(16px, calc((100% - 880px) / 2));
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  --claude-color: var(--ink);
+  --claude-font-family: var(--f-body);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  letter-spacing: .01em;
+  margin-right: auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+.brand-mark { flex: none; }
+.streak {
+  font-family: var(--f-mono);
+  font-size: .78rem;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.streak b { color: var(--accent); font-weight: 500; }
+
+.wrap {
+  max-width: 880px;
+  margin-inline: auto;
+  padding-inline: 16px;
+  padding-block: 28px 96px;
+}
+
+/* Domov */
+.home-head h1, .deck-head h1 {
+  font-family: var(--f-display);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.375rem);
+  line-height: 1.1;
+  margin: 0 0 10px;
+  text-wrap: balance;
+}
+.lede { margin: 0 0 22px; color: var(--muted); max-width: 62ch; }
+.overall {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.figs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+  margin: 0 0 12px;
+}
+.figs div { display: flex; flex-direction: column-reverse; }
+.figs dt {
+  font-family: var(--f-mono);
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+}
+.figs dd {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 1.625rem;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.figs dd small { font-size: .95rem; color: var(--muted); font-weight: 600; }
+.figs .ok { color: var(--ok); }
+.figs .bad { color: var(--bad); }
+
+.bar {
+  display: flex;
+  height: 8px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--track);
+}
+.bar span { display: block; height: 100%; }
+.bar .b-ok { background: var(--ok); }
+.bar .b-bad { background: var(--bad); }
+
+.decks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-block: 20px 34px;
+}
+.deck, .topic {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  min-width: 0;
+  text-decoration: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  transition: border-color .15s, background-color .15s;
+}
+.deck:hover, .topic:hover { border-color: var(--accent); }
+.deck-all { border-color: var(--line-strong); }
+.deck-text, .topic-text { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.deck-title, .topic-title { font-weight: 600; line-height: 1.3; }
+.deck-meta, .topic-meta { font-size: .85rem; color: var(--muted); line-height: 1.35; }
+.count {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+.count.bad { background: var(--bad-soft); color: var(--bad); }
+.count.warn { background: var(--warn-soft); color: var(--warn); }
+.deck.is-empty .count { background: var(--surface-2); color: var(--muted); }
+
+.section-title {
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+.topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.dish { flex: none; }
+.dish-plate { fill: var(--surface-2); stroke: var(--line); stroke-width: 1; }
+.dish-track { fill: none; stroke: var(--track); stroke-width: 4.5; }
+.dish-ok { fill: none; stroke: var(--ok); stroke-width: 4.5; }
+.dish-bad { fill: none; stroke: var(--bad); stroke-width: 4.5; }
+.dish-num { fill: var(--ink); font-family: var(--f-mono); font-size: 10.5px; font-weight: 500; }
+
+.home-foot {
+  margin-top: 40px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  color: var(--muted);
+  font-size: .875rem;
+}
+.home-foot p { margin: 0; max-width: 52ch; }
+
+/* Výber otázok */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: .9rem;
+  margin-bottom: 14px;
+}
+.back:hover { color: var(--accent); }
+.deck-head { margin-bottom: 18px; }
+.deck-progress { display: flex; flex-direction: column; gap: 8px; max-width: 560px; }
+.deck-progress p { margin: 0; font-size: .9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.deck-progress b { color: var(--ink); font-weight: 600; }
+.done-banner {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-weight: 500;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  gap: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  padding: 5px 11px;
+  border-radius: 6px;
+  font-size: .86rem;
+  cursor: pointer;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+.seg .n {
+  font-family: var(--f-mono);
+  font-size: .76rem;
+  margin-left: 4px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.search {
+  flex: 1 1 200px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+}
+.search:focus-within { border-color: var(--accent); }
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: .9rem;
+  color: var(--ink);
+}
+
+.list { display: flex; flex-direction: column; gap: 12px; }
+.empty {
+  padding: 28px 18px;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r);
+}
+
+/* Kartička otázky */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 16px 18px 18px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+  scroll-margin-top: 80px;
+}
+.card-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+.num {
+  font-family: var(--f-mono);
+  font-size: .78rem;
+  font-weight: 500;
+  color: var(--accent);
+  margin-right: 2px;
+}
+.chip {
+  font-size: .74rem;
+  line-height: 1.6;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.chip-warn { background: var(--warn-soft); border-color: var(--warn-line); color: var(--warn); }
+.chip-ok { background: var(--ok-soft); border-color: transparent; color: var(--ok); }
+.chip-bad { background: var(--bad-soft); border-color: transparent; color: var(--bad); }
+.qtext {
+  margin: 0 0 14px;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  cursor: pointer;
+  line-height: 1.45;
+  transition: border-color .12s, background-color .12s;
+}
+.opt:not(:disabled):hover { border-color: var(--accent); background: var(--accent-soft); }
+.opt:disabled { cursor: default; opacity: 1; }
+.letter {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: -1px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  font-family: var(--f-mono);
+  font-size: .78rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.opt-text { min-width: 0; overflow-wrap: anywhere; }
+.opt.is-selected { border-color: var(--accent); background: var(--accent-soft); }
+.opt.is-selected .letter { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.opt.is-correct { border-color: var(--ok); background: var(--ok-soft); }
+.opt.is-correct .letter { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.opt.is-wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.is-wrong .letter { background: var(--bad); border-color: var(--bad); color: var(--surface); }
+.opt.is-missed { border-color: var(--ok); border-style: dashed; }
+.opt.is-missed .letter { border-color: var(--ok); color: var(--ok); }
+.opt.is-dim { color: var(--muted); }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.btn {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  padding: 7px 15px;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: .92rem;
+  cursor: pointer;
+}
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-ok { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.btn-bad { background: var(--surface); border-color: var(--bad); color: var(--bad); }
+.btn-quiet {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 6px 13px;
+  border-radius: 8px;
+  font-size: .88rem;
+  cursor: pointer;
+}
+.btn-quiet:hover { border-color: var(--accent); }
+.btn-danger {
+  border: 1px solid var(--bad);
+  background: var(--bad);
+  color: var(--surface);
+  padding: 6px 13px;
+  border-radius: 8px;
+  font-size: .88rem;
+  cursor: pointer;
+}
+.self-q { font-size: .9rem; color: var(--muted); margin-right: 4px; }
+
+.result {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  outline: none;
+}
+.verdict {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+.verdict.ok { color: var(--ok); }
+.verdict.bad { color: var(--bad); }
+.answer {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 13px;
+}
+.label {
+  display: block;
+  font-family: var(--f-mono);
+  font-size: .7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.answer p { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.expl p, .dispute p { margin: 0; overflow-wrap: anywhere; }
+.expl p { max-width: 70ch; }
+.extra { margin: 0; font-size: .92rem; color: var(--muted); font-style: italic; }
+.dispute {
+  background: var(--warn-soft);
+  border: 1px solid var(--warn-line);
+  border-radius: 8px;
+  padding: 10px 13px;
+}
+.dispute .label { color: var(--warn); display: flex; align-items: center; gap: 6px; }
+.edit-note, .src { margin: 0; font-size: .8rem; color: var(--muted); }
+.src { font-family: var(--f-mono); font-size: .72rem; }
+
+.card.just-graded .verdict { animation: pop .35s ease-out; }
+@keyframes pop { from { transform: scale(.92); opacity: .3; } to { transform: none; opacity: 1; } }
+
+.deck-foot { margin-top: 28px; display: flex; justify-content: flex-end; }
+.reset { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.reset-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ink); font-size: .9rem; }
+
+.to-top {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 99px;
+  padding: 7px 14px;
+  font-size: .85rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .decks { grid-template-columns: minmax(0, 1fr); }
+  .card { padding: 14px 14px 16px; }
+  .figs { gap: 8px 24px; }
+  .figs dd { font-size: 1.375rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+
+<claude-header class="topbar">
+  <a class="brand" href="#" data-route="">
+    <svg class="brand-mark" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+      <circle cx="11" cy="11" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="7.5" cy="9" r="2" fill="var(--accent)"/>
+      <circle cx="13.5" cy="13.5" r="2.6" fill="var(--bad)"/>
+      <circle cx="13" cy="6.8" r="1.2" fill="var(--ok)"/>
+    </svg>
+    <span>Kvíz z mikrobiológie</span>
+  </a>
+  <span class="streak" id="streak"></span>
+</claude-header>
+
+<main class="wrap" id="app"></main>
+<button class="to-top" id="to-top" type="button" hidden>Hore</button>
+
+<script type="application/json" id="kviz-data">{"topics":[{"id":"obecna","title":"Všeobecná mikrobiológia a imunita"},{"id":"atb","title":"Sterilizácia, dezinfekcia, ATB a očkovanie"},{"id":"diag","title":"Laboratórna diagnostika a etiológia"},{"id":"gneg","title":"Gramnegatívne baktérie"},{"id":"gpos","title":"Grampozitívne baktérie a anaeróby"},{"id":"atyp","title":"Mykobaktérie a atypické baktérie"},{"id":"viro","title":"Virológia"},{"id":"myko","title":"Mykológia"},{"id":"para","title":"Parazitológia"}],"questions":[{"n":1,"k":"viro","q":"Ktorý vírus má komplexnú symetriu ?","a":"Poxvirus","e":"Kapsida môže mať kubickú, helikálnu alebo komplexnú symetriu. Poxvírusy majú komplexnú stavbu; do rovnakej morfologickej kategórie vypracovania zaraďujú aj bičíkaté bakteriofágy.","s":"1772–1784, 9875–9885"},{"n":2,"k":"viro","q":"Aké bunky napáda HIV ?","a":"CD4 lymfocyty","e":"HIV je retrovírus, ktorý sa viaže na receptor CD4 a koreceptory na cieľových bunkách. Úbytok pomocných T-lymfocytov oslabuje bunkovú imunitu a vedie k oportunistickým infekciám.","s":"8980–9015"},{"n":3,"k":"para","q":"Ktorý z uvedených orgánov nenapadá škrkavka ?","o":["pľúca","hltan","močový mechúr","črevo"],"c":[2],"e":"Larvy Ascaris lumbricoides migrujú z čreva cez pečeň a pľúca do dýchacích ciest, po vykašľaní a prehltnutí sa vracajú do čreva. Močový mechúr nie je typickým miestom infekcie.","s":"11036–11044"},{"n":4,"k":"gpos","q":"Čo je skratka ASLO ?","a":"Anti-streptolyzin O","e":"ASLO sú protilátky proti streptolyzínu O, antigénnemu hemolyzínu S. pyogenes. Neutralizujú jeho hemolytický účinok; vyšetrenie pomáha preukázať prekonanú streptokokovú infekciu pri neskorých imunologických následkoch, napr. reumatickej horúčke, nie bežnú akútnu angínu.","s":"6980–6996"},{"n":5,"k":"atyp","q":"Ako farbou sa farbia baktérie pomocou Ziehl-Neelsena ?","a":"rúžovou","e":"Mykobaktérie majú voskovitú acidorezistentnú bunkovú stenu. Po zafarbení karbolfuchsínom odolajú odfarbeniu kyslým alkoholom a zostávajú červené až ružové, pozadie sa kontrastne dofarbuje.","s":"131, 7759–7761"},{"n":6,"k":"diag","q":"Pri metóde ELISA môže byť enzýmom značený:","o":["antigén aj protilátky","antigén","protilátka","enzým"],"c":[0],"e":"ELISA sa využíva na dôkaz antigénov aj špecifických protilátok; moderné kombinované testy HIV napríklad zachytávajú antigén p24 aj protilátky.","s":"9012, 4687"},{"n":7,"k":"para","q":"Z čoho vieme chytiť špirálovca svalového (svalovec stočený) ?","a":"Konzumáciou divočáka","e":"Trichinella spiralis sa prenáša tepelne nedostatočne upraveným mäsom s opuzdrenými larvami, napr. z diviaka. Larvy migrujú do kostrového svalstva, kde sa opuzdria a môžu vyvolať myalgie, horúčku a eozinofíliu.","s":"11167–11173"},{"n":8,"k":"para","q":"Kto je hostiteľom škrkavky ?","a":"človek","e":"Ascaris lumbricoides je hlística parazitujúca v tenkom čreve človeka. Dospelé červy majú podlhovasté žltkasté telo; vajíčka odchádzajú stolicou a larvy migrujú cez pečeň a pľúca.","s":"11030–11050"},{"n":9,"k":"diag","q":"Čo znamená že KFR vyšla antikomplementárne ?","a":"test je neplatný, treba zopakovať"},{"n":10,"k":"myko","q":"Do akej čeľade patrí Pneumocystis ?","a":"Pneumocystidacae","e":"Pneumocystis jirovecii je ľudský druh atypickej huby, pôvodca pneumocystovej pneumónie najmä pri imunodeficite. Vypracovania opisujú kvapôčkový prenos od človeka a problematickú kultiváciu in vitro; názov čeľade konkrétne neuvádzajú.","s":"10099–10121"},{"n":11,"k":"gpos","q":"Ktorá baktéria nevyrastie na CIN, XLD, MAL, CCDA ?","a":"Clostridium difficile","e":"C. difficile je anaeróbny sporulujúci mikrób. Uvedené pôdy sú selektívne pre iné mikróby: CIN pre yersinie, XLD/MAL pre salmonely a shigely, CCDA pre kampylobaktery.","s":"568, 588, 7583–7607"},{"n":12,"k":"diag","q":"Ak 1 mikrolitrovou kličkou dáme moč na agar a vyrastie nám 100 kolónii, tak koľko máme CFU/ml ?","o":["10 000","1 000","1 000 000","100 000"],"c":[3],"e":"Semikvantitatívna kultivácia používa kalibrovanú kľučku s objemom 1 alebo 10 µl. Pri 1 µl (= 0,001 ml) sa počet kolónií násobí 1 000: 100 × 1 000 = 100 000 CFU/ml.","s":"5255–5274"},{"n":13,"k":"gpos","q":"Pri akých chorobách sa oplatí odobrať hemokultúry ?","a":"Pneumokoková pneumonia","e":"Pneumokoková pneumónia sa môže rozšíriť z pľúc do krvi. Vypracovania uvádzajú kultiváciu pneumokokov z krvi, pleurálneho exsudátu či iných tekutín, prípadne mikroskopiu sputa.","s":"7082–7086"},{"n":14,"k":"gneg","q":"Co je pôvodca čierneho kašľa ?","a":"Bordetella pertussis","e":"Bordetella pertussis je aeróbny G− kokobacil šíriaci sa kvapôčkami. Prichytí sa na riasinkový epitel dýchacích ciest; pertusový toxín prispieva k typickým záchvatom kašľa. Diagnosticky sa využíva PCR, kultivácia a sérológia.","s":"6114–6138"},{"n":15,"k":"gpos","q":"Čo z uvedeného je tyčinka ?","o":["Erysipelothrix rhusiopathiae","Streptococcus pyogenes","Neisseria meningitidis","Staphylococcus aureus"],"c":[0],"e":"Erysipelothrix má tvar dlhej koryneformnej tyčinky, na rozdiel od stafylokokov a streptokokov, ktoré sú koky.","s":"65–67, 7274–7288"},{"n":16,"k":"viro","q":"Ktorá nemoc nie je prenášaná komárom?","o":["Malária","Dengue","Zika","Rotavirus"],"c":[3],"e":"Rotavírus je neobalený segmentovaný dsRNA vírus, ktorý sa prenáša fekálno-orálne a spôsobuje predovšetkým závažné hnačky u malých detí; komáre ho neprenášajú.","s":"8710–8736"},{"n":17,"k":"gneg","q":"Do čoho by sme odobrali vzorok na campylobacter ?","a":"Amiesova pôda (suchá výterovka s aktívnym uhlím)","e":"Campylobacter je kultivačne náročný mikroaerofil; transportuje sa na Amiesovej pôde, rastie na špeciálnej selektívnej CCDA pôde.","s":"6255–6267"},{"n":18,"k":"atb","q":"Čo sú to cefalosporíny ?","a":"ATB","e":"Cefalosporíny sú betalaktámové antibiotiká inhibujúce syntézu bakteriálnej bunkovej steny. Podľa generácie sa mení spektrum účinku.","s":"2356, 2995–3030"},{"n":19,"k":"gpos","q":"Čo nám značí ASLO?","o":["Množstvo protilátok proti Staphylococcus aureus","Aktívnu infekciu vírusom Epstein-Barrovej","Pozdné následky infekcie Streptococcus pyogenes","Akútnu hepatitídu typu A"],"c":[2],"e":"ASLO sú protilátky proti streptolyzínu O, antigénnemu hemolyzínu S. pyogenes. Neutralizujú jeho hemolytický účinok; vyšetrenie pomáha preukázať prekonanú streptokokovú infekciu pri neskorých imunologických následkoch, napr. reumatickej horúčke, nie bežnú akútnu angínu.","s":"6980–6996"},{"n":20,"k":"atyp","q":"Akú chorobu nespôsobuje Chlamydia trachomatis ?","o":["Uretritídu","Psitakiózu","Trachóm","Lymfogranuloma venereum (LGV)"],"c":[1],"e":"C. trachomatis: sérotypy A–C vyvolávajú trachóm, D–K urogenitálne infekcie a konjunktivitídu, L1–L3 lymfogranuloma venereum. Psitakózu (ornitózu) spôsobuje C. psittaci, ktorá sa prenáša z vtákov.","s":"7971–8008"},{"n":21,"k":"viro","q":"Aký je oficiálny názov vírusu spôsobujúceho spalničky ?","a":"Morbillivirus","e":"Vírus osýpok patrí do rodu Morbillivirus a čeľade Paramyxoviridae, je obalený −ssRNA vírus. Je mimoriadne nákazlivý, šíri sa dýchacími cestami a očkuje sa živou atenuovanou MMR vakcínou.","s":"9281–9287"},{"n":22,"k":"atyp","q":"Vyber patogéna, proti ktorému sa očkujeme BCG:","o":["Haemophilus influenzae","Streptococcus pneumoniae","Clostridium tetani","Mycobacterium tuberculosis"],"c":[3],"e":"BCG je živá atenuovaná vakcína z kmeňa M. bovis, používaná na prevenciu tuberkulózy. Ochrana proti intracelulárnym mykobaktériám sa opiera najmä o T-bunkovú imunitu.","s":"7834–7846, 1330–1415"},{"n":23,"k":"obecna","q":"Koľko % NaCl má krvný agar ?","o":["0,6 %","0,7 %","0,9 %","1,1 %"],"c":[2],"e":"Krvný agar je univerzálna obohatená pevná pôda obsahujúca krv; umožňuje pozorovať typ hemolýzy. Poznámky neuvádzajú presne koncentráciu NaCl pre túto otázku.","s":"550–558"},{"n":24,"k":"gpos","q":"Čo je K+ (kataláza pozitívne) ?","o":["Streptokoky","Stafylokoky","Peptostreptokoky","Enterokoky"],"c":[1],"e":"Kataláza rozkladá peroxid vodíka; pozitívna reakcia sa prejaví uvoľňovaním kyslíka. Stafylokoky sú kataláza pozitívne, enterokoky a streptokoky kataláza negatívne.","s":"6869, 6909, 7013, 7176"},{"n":25,"k":"gneg","q":"Čo patrí medzi zoopatogénne salmonely ?","o":["S. Paratyphi A","S. Typhi","S. Paratyphi B","S. typhimurium"],"c":[3],"e":"Antropopatogénne salmonely (Typhi, Paratyphi) spôsobujú systémové ochorenia. Primárne zoopatogénne sérovary Enteritidis a Typhimurium spôsobujú prevažne gastroenteritídy prenášané potravou.","s":"6408–6432"},{"n":26,"k":"diag","q":"Čo je CLIA a CMIA ?","a":"CLIA ’chemiluminescence immunoassay CMIA ’hemiluminescent microparticle immunoassay - chemoluminofóry"},{"n":27,"k":"viro","q":"Do akého rodu vírusov zaraďujeme PicoRNAviridae ?","o":["RNA, obalené","DNA, obalené","RNA, neobalené","DNA, neobalené"],"c":[2],"e":"Picornaviridae sú malé neobalené vírusy s pozitívnou jednovláknovou RNA a kubickou (ikosaedrálnou) symetriou kapsidy. Patria sem enterovírusy vrátane Coxsackie vírusov.","s":"1774–1780, 8610–8618"},{"n":28,"k":"gneg","q":"Čo sa šíri aerosólom?","o":["Clostridium tetani","Salmonella typhimurium","Legionella pneumophilia","Treponema pallidum"],"c":[2],"e":"Legionella pneumophila je G− tyčinka vyžadujúca cysteín a železo (BCYE pôda). Nákaza sa typicky prenáša inhaláciou kontaminovaného vodného aerosólu z prostredia; môže vyvolať ťažkú pneumóniu.","s":"6229–6245"},{"n":29,"k":"atyp","q":"Ktorá baktéria je energetický parazit ?","o":["Rickettsia","Chlamydia trachomatis","Coxiella burnetii","Mycoplasma pneumoniae"],"c":[1],"e":"Chlamýdie sú obligátne intracelulárne baktérie so závislosťou od hostiteľských buniek a ich ATP; preto sa v klasickej mikrobiológii označujú za energetické parazity.","s":"7971–7975"},{"n":30,"k":"atyp","q":"Čo môže spôsobiť Mycoplasma ?","o":["Legionelózu","Chlamydióznu pneumóniu","Infekciu respiračným syncyciálnym vírusom (RSV)","Atypickú pneumóniu"],"c":[3],"e":"Mycoplasma pneumoniae nemá rigidnú bunkovú stenu; preto betalaktámy nepôsobia na jej typický cieľ. Infikuje epitel dýchacích ciest a spôsobuje primárnu atypickú pneumóniu.","s":"7916–7935"},{"n":31,"k":"diag","q":"Pri odbere moče platí:","o":["Predkožka a stydké pysky sa nesmú dotýkať moču - aby sa predišlo kontaminácii","Predkožku a stydké pysky je potrebné zaliať sterilným roztokom pred odberom","Dotyk predkožky alebo stydkých pyskov moču zvyšuje diagnostickú hodnotu","Na odber moče sa používajú vždy len sterilné rukavice, dotyk tkaniva nie je dôležitý"],"c":[0],"e":"Pri kultivácii moču sa musí predísť kontaminácii flórou genitálu a uretry. Poznámky uvádzajú dôkladnú hygienu ústia močovej trubice a genitálu; pri infekcii vyšších etáží sa odoberá stredný prúd.","s":"5251, 5280"},{"n":32,"k":"atyp","q":"Aká baktéria sa experimentálne kultivuje 1 rok?","o":["Chlamydia trachomatis","Mycobacterium tuberculosis","Treponema pallidum","Mycobacterium leprae"],"c":[3],"e":"M. leprae (Hansenov bacil) má extrémne dlhú generačnú dobu 12–14 dní, napáda aj Schwannove bunky periférnych nervov. Vypracovania uvádzajú až ročné experimentálne množenie; bežná kultivácia in vitro na pôde nie je možná ako pri M. tuberculosis.","s":"7868–7878"},{"n":33,"k":"gpos","q":"Čo spôsobuje Streptococcus pneumoniae?","o":["Psitakiózu","Atypickú pneumóniu","Tuberkulózu","Zápaly stredného ucha a pneumóniu"],"c":[3],"e":"Pneumokok je G+ lancetovitý diplokok s alfa-hemolýzou. Jeho polysacharidové puzdro bráni fagocytóze; spôsobuje pneumónie, otitídy a sinusitídy. Na odlíšenie od viridujúcich ústnych streptokokov je citlivý na optochín.","s":"7071–7086"},{"n":34,"k":"gneg","q":"Čo znamená skratka EPEC ?","a":"enteropatogéna Escherichia coli","e":"EPEC (enteropatogénna E. coli) adheruje na črevnú sliznicu a vyvoláva najmä novorodenecké hnačky; využíva efektorové molekuly prenášané sekrečným systémom III. typu.","s":"6547"},{"n":35,"k":"gpos","q":"Aká mikroorganizmus spôsobuje tetanus ?","a":"Clostridium tetani","e":"Clostridium tetani je anaeróbna sporulujúca G+ tyčinka s veľkou terminálnou spórou („palička na bubon“). Tetanový neurotoxín narúša inhibičný nervový prenos a vyvoláva spastické kŕče.","s":"225, 7565–7577, 1138"},{"n":36,"k":"viro","q":"Čím sa prenáša žltá zimnica ?","a":"komármi","e":"Flavivírusy sú obalené +ssRNA vírusy s ikosaedrálnou symetriou. Patria medzi ne vírus žltej zimnice, dengue aj kliešťovej encefalitídy; komáre Aedes prenášajú žltú zimnicu a dengue, komáre Anopheles maláriu, nie kliešťovú encefalitídu.","s":"8851–8861, 8875–8886, 11657"},{"n":37,"k":"gpos","q":"Žluč - esculin test na rozlíšenie rodov baktérií:","o":["Listeria vs. Corynebacterium","Streptococcus vs. Staphylococcus","Salmonella vs. Shigella","Escherichia coli vs. Klebsiella"],"c":[0],"e":"Listeria rastie na žlčovo-eskulínovej pôde, kde hydrolýza eskulínu vedie k čiernemu sfarbeniu. Corynebacterium je morfologicky koryneformná G+ tyčinka, pre ktorú zdroj uvádza okrem krvného agaru pôdu Clauberg.","s":"7256–7270, 7433"},{"n":38,"k":"para","q":"Larva, ktorého parazita nedokončí vývoj v tkanive, protože člověk není vhodný hostiteľ ?","a":"Toxocara cati","e":"Toxocara cati (mačacia) a T. canis (psia škrkavka) vyvolávajú u človeka larválnu toxokarózu. Človek je náhodný hostiteľ, v ktorom larvy nedospievajú, ostávajú v tkanivách a môžu poškodiť oko či vnútorné orgány.","s":"11054–11060"},{"n":39,"k":"gneg","q":"Ktorá Klebsiella sa vyskytuje najčastejšie?","o":["Klebsiella aerogenes","Klebsiella oxytoca","Klebsiella granulomatis","Klebsiella pneumoniae"],"c":[3],"e":"Najvýznamnejšie klebsiely sú K. pneumoniae a K. oxytoca; sú nepohyblivé enterobaktérie s výrazným puzdrom, ktoré tvorí hlienovité kolónie. Uplatňujú sa aj pri nozokomiálnych nákazách.","s":"6584–6592"},{"n":40,"k":"para","q":"Infekcie spojené s kontaktnými šošovkami je typicky spojená s patogénom:","o":["Acanthamoeba","Pseudomonas aeruginosa","Staphylococcus aureus","Bacillus cereus"],"c":[0],"e":"Acanthamoeba je voľne žijúca améba v pôde a vode; je pôvodcom akantamébovej keratitídy spojenej s kontaktnými šošovkami a môže spôsobiť granulomatóznu encefalitídu.","s":"10727, 10741–10743"},{"n":41,"k":"para","q":"Čo nie je pravda o štěnici?","o":["Môže spôsobiť alergické reakcie a svrbenie","Je nočný parazit živiaci sa krvou","Prenáša skvrnitý tyfus","Skrýva sa v štrbinách a nábytku"],"c":[2],"e":"Epidemický škvrnitý týfus vyvoláva Rickettsia prowazekii a prenáša ho voš šatová; ploštica nie je klasickým vektorom tejto nákazy.","s":"8069–8081, 11620–11637"},{"n":42,"k":"atyp","q":"Ako sa typicky prenáša syfilis ?","a":"sexuálnym stykom","e":"Syfilis (T. pallidum) sa prenáša najmä pohlavne, možný je aj transplacentárny prenos. Primárnym prejavom je obvykle nebolestivý tvrdý vred (ulcus durum). Mäkký bolestivý vred (ulcus molle) je iná choroba, vyvoláva ju H. ducreyi.","s":"8274–8285, 6657"},{"n":43,"k":"viro","q":"Ako sa môže preniesť hepatitída C ?","a":"krvou a sexom","e":"HCV sa prenáša hlavne krvou, najmä kontaminovanými ihlami. Sexuálny a vertikálny prenos sú možné, ale menej efektívne. HCV často prechádza do chronicity; diagnostika zahŕňa anti-HCV a dôkaz RNA.","s":"8942–8948, 5364"},{"n":44,"k":"viro","q":"Ktorý vírus môže spôsobiť opar na pere ?","a":"HSV - 1","e":"HSV-1 (Human herpesvirus 1) typicky spôsobuje herpes labialis; po primárnej infekcii zostáva latentný v gangliách trigeminu a môže sa reaktivovať. HSV-2 sa typickejšie spája s genitálnym herpesom.","s":"9590, 9623"},{"n":45,"k":"gneg","q":"Hemin (X) a NAD (V) sú potrebné na rast ktorého mikroorganizmu ?","o":["Neisseria","Haemophilus","Staphylococcus","Escherichia coli"],"c":[1],"e":"H. influenzae potrebuje faktor X (hemín) aj V (NAD/NADP). Na krvnom agare rastie okolo hemolyzujúcej stafylokokovej čiary (satelitizmus), bacitracín potláča sprievodnú flóru. V čokoládovom agare sú potrebné rastové faktory dostupné bez stafylokoka.","s":"6623–6642"},{"n":46,"k":"gpos","q":"Čo znamená skratka MRSA ?","a":"Meticilín rezistentný Staphylococcus aureus","e":"MRSA je meticilín-rezistentný S. aureus. Zmenený penicilín viažuci proteín PBP2a má nízku afinitu k bežným betalaktámom, preto nejde len o tvorbu betalaktamázy.","s":"2589–2599, 6913"},{"n":47,"k":"gpos","q":"Na kultiváciu čoho slúži VL bujón ?","o":["Kvasinky","Aeróbne baktérie","Anaeróby","Mykobaktéri"],"c":[2],"e":"VL bujón je tekuté médium na anaeróbnu kultiváciu a pomnoženie; podľa poznámok sa prístupu kyslíka bráni mechanicky vrstvou parafínu. Ďalšie anaeróbne pôdy: tioglykolát, Schaedler, Wilkins-Chalgren.","s":"592, 7720–7726"},{"n":48,"k":"gpos","q":"Čo spôsobuje najpatogénnejšia Corynebacterium ?","a":"záškrt","e":"Corynebacterium tvorí G+ nesporulujúce kyjovité tyčinky v palisádach alebo tvare havraních krídel. Toxigénny C. diphtheriae spôsobuje záškrt; rozhodujúca je produkcia difterického toxínu, ktorú možno overiť Elekovým testom.","s":"7433–7437"},{"n":49,"k":"obecna","q":"Akej farby je šafranín ?","a":"červenej","e":"Gramovo farbenie používa kryštálovú violeť, Lugolov roztok, odfarbenie alkoholom a kontrastný červený safranín. G+ zostávajú fialové, G− sa dofarbia na červeno.","s":"119–131"},{"n":50,"k":"viro","q":"Napíš celý názov vírusu spôsobujúceho COVID-19","a":"SARS-CoV-2","e":"V starších vypracovaniach sú koronavírusy popísané ako obalené +ssRNA vírusy s helikálnou symetriou a S (spike) glykoproteínom, vrátane SARS. Hepatitída E má iného pôvodcu (HEV). Konkrétne diagnostiku a názvoslovie SARS-CoV-2 tieto poznámky nepokrývajú; pri SARS spomínajú PCR, kultiváciu a ELISA.","s":"8782–8797, 8684"},{"n":51,"k":"viro","q":"Napíš názov vírusu sposobujúceho rakovinu krčka maternice","a":"HPV","e":"HPV patrí do čeľade Papillomaviridae (nie Herpesviridae). Infikuje dlaždicový epitel; vysokorizikové typy HPV-16 a HPV-18 sú spojené s karcinómom krčka maternice. Očkovanie cieli na prevenciu nádorových lézií.","s":"9443–9470, 1774–1780"},{"n":52,"k":"obecna","q":"Na akom agare sa robí test citlivosti na antibiotiká pri anaeróboch ?","o":["WCHA","MacConkey agar","krvný agar (BA)","čokoládový agar"],"c":[0],"e":"Na skúšky citlivosti sa používa Muellerov-Hintonov agar; anaeróby vyžadujú osobitné kultivačné podmienky a súvisiacou pôdou je Wilkinsov-Chalgrenov agar (WCHA).","s":"592–594, 2721–2729"},{"n":53,"k":"obecna","q":"Ktoré baktérie sú prirodzenou súčasťou vaginálnej mikroflóry ?","o":["Escherichia coli","Gardnerella vaginalis","Candida albicans","Lactobacillus"],"c":[3],"e":"Vaginálnu mikroflóru tvoria najmä laktobacily; v ústnej dutine sú normálne najmä nepatogénne streptokoky, neisserie, hemofily a anaeróby.","s":"1685–1695"},{"n":54,"k":"gpos","q":"Čo spôsobuje plynatú sneť ?","o":["Clostridium perfringens","Clostridium septicum","Streptococcus pyogenes","Bacteroides fragilis"],"c":[0],"e":"C. perfringens je najčastejší pôvodca plynatej sneti. Jeho alfa-toxín je lecitináza; na žĺtkovom agare ho možno detegovať pomocou vznikajúceho precipitátu. V poškodenom tkanive vzniká nekróza a plyn.","s":"7656–7671"},{"n":55,"k":"atb","q":"Ktorá dezinfekcia nie je halogénová ?","o":["Chloramín","Betadine","Persteril","Hypochlorit sodný"],"c":[2],"e":"Persteril je kyselina peroctová, patrí medzi peroxidy, nie halogénové dezinfekcie. Vypracovania upozorňujú na jej agresivitu, nestabilitu a odfarbovanie textílií.","s":"2270–2278"},{"n":56,"k":"myko","q":"Napíš ktorá kvasinka je najčastejšou príčinou ochorenia","a":"Candida albicans","e":"Candida albicans je oportunistická kvasinka, ktorá môže byť súčasťou normálnej flóry GIT a vagíny. Pri oslabení imunity alebo narušení flóry sa uplatňuje ako patogén; vyznačuje sa tvorbou pseudohýf, blastokonídií a germ tubes.","s":"10141–10163"},{"n":57,"k":"viro","q":"Čo nie je pravda o Západonílskej horúčke ?","o":["Nachádza sa v Európe iba v oblasti Stredozemného mora","Prenáša sa komármi","Je arbovírusová infekcia","Môže spôsobiť horúčku a myalgie"],"c":[0],"e":"West Nile virus je flavivírus prenášaný komármi, výskyt nie je obmedzený na Stredomorie. Väčšina infekcií je bezpríznaková, niekedy vzniká horúčka či meningoencefalitída.","s":"8855–8857, 8875–8877"},{"n":58,"k":"atb","q":"Čo je najčastejšie ESBL-produkujúce ?","o":["Staphylococcus aureus","Pseudomonas aeruginosa","Enterobaktérie","Streptococcus pneumoniae"],"c":[2],"e":"ESBL sú betalaktamázy s rozšíreným spektrom, často u E. coli a klebsiel, štiepiace betalaktámový kruh; gény sa šíria plazmidmi. Amikacín je aminoglykozid, teda nie substrát ESBL, hoci baktéria môže mať nezávislú aminoglykozidovú rezistenciu.","s":"2609–2619, 2368"},{"n":59,"k":"myko","q":"Pneumocystis jirovecii - ako sa prenáša ?","o":["Prenáša sa iba medzi ľuďmi","Prenáša sa potravou","Prenáša sa vektorom hmyzu","Prenáša sa pôdou"],"c":[0],"e":"Pneumocystis jirovecii je ľudský druh atypickej huby, pôvodca pneumocystovej pneumónie najmä pri imunodeficite. Vypracovania opisujú kvapôčkový prenos od človeka a problematickú kultiváciu in vitro; názov čeľade konkrétne neuvádzajú.","s":"10099–10121"},{"n":60,"k":"viro","q":"Čo je charakteristické pre Herpes zoster ?","o":["Trvalá prítomnosť vo vlasových folikuloch","Perzistencia v senzorických gangliách","Ukladanie v pečeňových bunkách","Akútna eliminácia vírusom po infekcii, bez latentnej fázy"],"c":[1],"e":"Primárna infekcia VZV spôsobuje ovčie kiahne, vírus potom perzistuje v senzorických gangliách. Reaktivácia je herpes zoster (pásový opar), spravidla jednostranne v dermatóme; nejde o novú exogénnu infekciu.","s":"9637–9643"},{"n":61,"k":"atyp","q":"Akou vakcínou sa očkuje proti tuberkulóze (TBC) ?","o":["Subjednotková vakcína","Inaktivovaná vakcína","Živá atenuovaná vakcína","mRNA vakcína"],"c":[2],"e":"BCG je živá atenuovaná vakcína z kmeňa M. bovis, používaná na prevenciu tuberkulózy. Ochrana proti intracelulárnym mykobaktériám sa opiera najmä o T-bunkovú imunitu.","s":"7834–7846, 1330–1415"},{"n":62,"k":"para","q":"Čo spôsobuje Sarcoptes scabiei ?","o":["Svrab","Lichen planus","Impetigo","Pedikulózu"],"c":[0],"e":"Sarcoptes scabiei (zákožka svrabová) je roztoč; samičky tvoria chodbičky v epiderme, kde kladú vajíčka. Typickým prejavom svrabu je výrazné svrbenie.","s":"11558–11566"},{"n":63,"k":"gneg","q":"Čo bežne spôsobuje Moraxella ?","o":["Kožné abscesy","Infekcie močových ciest","Gastroenteritídu","Infekcie horných dýchacích ciest"],"c":[3],"e":"Moraxella catarrhalis je G− kok podobný neisseriám, súčasť flóry faryngu. Môže spôsobiť sinusitídu, otitis media aj infekcie dolných dýchacích ciest.","s":"6811–6819"},{"n":64,"k":"viro","q":"Ktorý vírus spôsobuje perzistentnú infekciu ?","o":["Epstein-Barr vírus (Human gammaherpesvirus 4)","Zika vírus (ZIKV)","Norovírus (Norwalk virus)","Parainfluenza vírus 3 (HPIV-3)"],"c":[0],"e":"EBV (HHV-4) patrí medzi gama-herpesvírusy, spôsobuje lytickú infekciu epitelu nosohltana a latentnú infekciu B-lymfocytov. Je spojený s infekčnou mononukleózou aj niektorými malignitami.","s":"9756–9770"},{"n":65,"k":"atyp","q":"Čo neplatí pre Mycobacterium leprae ?","o":["Ide o acidorezistentnú baktériu","Je príčinou lepry","Kultivuje sa 3-6 týždňov in vitro","Má dlhé generačné obdobie"],"c":[2],"e":"M. leprae (Hansenov bacil) má extrémne dlhú generačnú dobu 12–14 dní, napáda aj Schwannove bunky periférnych nervov. Vypracovania uvádzajú až ročné experimentálne množenie; bežná kultivácia in vitro na pôde nie je možná ako pri M. tuberculosis.","s":"7868–7878"},{"n":66,"k":"atb","q":"Na aké antibiotikum sú rezistentné VRE ?","a":"Vankomycín","e":"VRE sú enterokoky rezistentné proti vankomycínu. Enterokoky sú bežnou črevnou mikroflórou, čo uľahčuje ich šírenie.","s":"2603–2607"},{"n":67,"k":"atb","q":"Ktorá dezinfekcia je halogénová ?","o":["Jodisol","Persteril","Glutaraldehyd","Etano"],"c":[0],"e":"Halogénové prípravky sú chlórové (chlórnany, chloramíny) alebo jódové (Jodisol, Betadine a ďalšie jodofory).","s":"2276–2278"},{"n":68,"k":"viro","q":"Čo platí pre hepatitídu E ?","o":["Je spôsobená DNA vírusom","Prenáša sa parenterálne (napr. transfúziou)","Neprechádza do chronicity","Typicky sa vyskytuje v Európe a Severnej Amerike"],"c":[2],"e":"HEV je neobalený +ssRNA vírus šíriaci sa najmä fekálno-orálnou cestou. Vypracovania opisujú akútne ochorenie a zvláštne riziko závažného priebehu, ale neuvádzajú podrobnosti o chronicite.","s":"8684–8694","d":"Pôvodná testová odpoveď C) ponechaná podľa rozhodnutia používateľa. Nejde o nezávislé overenie klinickej platnosti."},{"n":69,"k":"atb","q":"Ktorá metóda patrí medzi sterilizáciu ?","o":["Dezinfekcia jodovým preparátom","Autoklávovanie","Použitie etanolu 70 %","UV žiarenie na pracovnej ploche"],"c":[1],"e":"Sterilizácia zničí všetky mikroorganizmy; autoklávovanie využíva nasýtenú paru pod tlakom pri 121–134 °C. Je vhodné aj pre sklo a porcelán.","s":"2204–2214"},{"n":70,"k":"gneg","q":"Vyber kok:","o":["Moraxella catarrhalis","Escherichia coli","Vibrio cholerae","Campylobacter jejuni"],"c":[0],"e":"Moraxella catarrhalis je G− kok podobný neisseriám, súčasť flóry faryngu. Môže spôsobiť sinusitídu, otitis media aj infekcie dolných dýchacích ciest.","s":"6811–6819"},{"n":71,"k":"gpos","q":"Čo môže spôsobovať meningitídu u novorodencov ?","o":["Pseudomonas aeruginosa","Staphylococcus aureus","Neisseria gonorrhoeae","Listeria monocytogenes"],"c":[3],"e":"L. monocytogenes je G+ fakultatívne intracelulárna tyčinka, kataláza pozitívna (Erysipelothrix negatívna). Znáša chlad a soľ, prenáša sa potravou a u novorodencov či imunokompromitovaných spôsobuje závažné infekcie.","s":"7252–7270"},{"n":72,"k":"obecna","q":"Kde sa normálne nachádza mikroflóra ?","o":["Močový mechúr","Mozek","Střevo","Krev"],"c":[2],"e":"Rezidentná mikroflóra zahŕňa veľké množstvo mikróbov v čreve, ústach a na ďalších nesterilných povrchoch. Nález neobvyklého mikróba bez klinických príznakov nemusí znamenať etiologického pôvodcu infekcie.","s":"1673–1695"},{"n":73,"k":"gpos","q":"Najčastejšia nákaza Bacillus anthracis je z ______ ?","o":["Kontaminovanej pitnej vody","Nakaženého človeka","Zvieraťa","Uhryznutia hmyzom"],"c":[2],"e":"B. anthracis je G+ sporulujúci nepohyblivý bacil s puzdrom a toxínmi, pôvodca antraxu. Prenáša sa najmä z infikovaných zvierat a ich produktov; podľa vstupnej brány vznikajú rôzne klinické formy. Bacily sú kultivačne nenáročné.","s":"7327–7358"},{"n":74,"k":"gneg","q":"Cez čo sa najčastejšie nakazíme Salmonelou ?","o":["Kvapôčkovú infekciu","Jedlo","Uštipnutie hmyzom","Pitnú vodu z vodovodu"],"c":[1],"e":"Netyfoidné salmonelózy sa typicky prenášajú fekálno-orálne kontaminovanou potravou, najmä hydinou a vajcami. Prejavujú sa hnačkou, horúčkou a niekedy vracaním.","s":"6426–6434"},{"n":75,"k":"obecna","q":"Ako nazývame infekcie prenášané medzi ľuďmi ?","o":["Interantroponózy","Zooantroponózy","Antropozoonózy","Antroponózy"],"c":[3],"e":"Antroponózy sa šíria medzi ľuďmi; antropozoonózy, ako brucelóza alebo antrax, sú nákazy prenášané zo zvierat na človeka.","s":"801–850, 6184"},{"n":76,"k":"gpos","q":"Ktorý mikroorganizmus je striktne anaeróbny ?","o":["Eikenella corrodens","Cardiobacterium hominis","Porphyromonas gingivalis","Kingella kingae"],"c":[2],"e":"Striktné anaeróby rastú len bez kyslíka, typickými príkladmi sú mnohé klostrídie a gramnegatívne anaeróbne tyčinky. Fakultatívne anaeróby, napríklad enterobaktérie, môžu existovať s kyslíkom aj bez neho.","s":"301–313, 8422–8475"},{"n":77,"k":"gpos","q":"Aký môže byť následok infekcie Streptococcus pyogenes ?","o":["Reumatická horúčka","Guillain-Barrého syndróm","Infekčná mononukleóza","Hemolyticko-uremický syndróm"],"c":[0],"e":"ASLO sú protilátky proti streptolyzínu O, antigénnemu hemolyzínu S. pyogenes. Neutralizujú jeho hemolytický účinok; vyšetrenie pomáha preukázať prekonanú streptokokovú infekciu pri neskorých imunologických následkoch, napr. reumatickej horúčke, nie bežnú akútnu angínu.","s":"6980–6996"},{"n":78,"k":"myko","q":"Čo spôsobujú Microsporum, Epidermophyton a Trichophyton ?","o":["Aspergilózy","Kandidózy","Dermatofytózy","Sporotrichózy"],"c":[2],"e":"Dermatofyty sú keratinofilné vláknité huby postihujúce kožu, vlasy a nechty (tinea). Epidermophyton napáda kožu/nechty, Microsporum aj vlasy, Trichophyton rôzne keratinizované tkanivá.","s":"10414–10436"},{"n":79,"k":"gpos","q":"Aký toxín lyzuje erytrocyty ?","a":"hemolyzín","e":"Hemolyzíny poškodzujú bunkové membrány; streptolyzín O a S sú príkladmi hemolyzínov streptokokov.","s":"6980, 1119"},{"n":80,"k":"viro","q":"Ktoré tvrdenie o Rhinoviroch je správne ?","o":["jedná sa o ssDNA vírusy","sú acidostabilné","imunita voči nim je trvalá","množia sa v DC"],"c":[3],"e":"Rhinovírusy sú neobalené +ssRNA pikornavírusy špecializované na dýchacie cesty; kyslé prostredie ich inaktivuje, preto sa nemnožia v čreve. Sú častým pôvodcom nádchy.","s":"8774–8778"},{"n":81,"k":"gpos","q":"Ktorá pôda je selektívne diagnostická pre enterokoky ?","o":["Sabouraud agar","MacConkey pôda","Slanetz-Bartley pôda","Krvný agar"],"c":[2],"e":"Enterokoky sú kataláza negatívne G+ koky, rastú na Slanetzovej–Bartleyho a žlčovo-eskulínovej pôde, tolerujú 6,5 % NaCl. E. faecalis a E. faecium odlišuje aj štiepenie arabinózy.","s":"7176–7185"},{"n":82,"k":"viro","q":"Ktoré vírusy majú komplexnú symetriu ?","o":["Picornaviridae","Poxviry","Adenoviry","Reoviridae"],"c":[1],"e":"Kapsida môže mať kubickú, helikálnu alebo komplexnú symetriu. Poxvírusy majú komplexnú stavbu; do rovnakej morfologickej kategórie vypracovania zaraďujú aj bičíkaté bakteriofágy.","s":"1772–1784, 9875–9885"},{"n":83,"k":"gneg","q":"Rezistenciu na ATB na MH agare by sme nemohli testovať na:","o":["Neisserie","Enterobaktérie","Pseudomonády","Stafylokoka"],"c":[0],"e":"Muellerov-Hintonov agar je bežná pôda na antibiotické skúšky; kultivačne náročné hemofily a neisserie na jednoduchých pôdach nerastú dostatočne a potrebujú obohatené podmienky (napr. čokoládový agar).","s":"558, 594, 6642, 6740–6749"},{"n":84,"k":"atb","q":"Kde by sme použili racionálnu antibiotickú liečbu ?","o":["Bežné nachladnutie","Laryngitída","Akútna tracheobronchitída","Sinusitidy"],"c":[3],"e":"Racionálna antibiotická terapia zohľadňuje pôvodcu, citlivosť na ATB a miesto infekcie. Výber antibiotika pri sinusitíde závisí od etiológie; nie každá sinusitída je bakteriálna.","s":"2709–2733, 2827–2845"},{"n":85,"k":"viro","q":"Čo znamená skratka HIV ?","a":"Human Immunodeficiency Virus","e":"Retrovírusy majú obal a +ssRNA genóm, reverzná transkriptáza vytvára DNA, ktorá sa integruje do hostiteľského genómu. HIV = human immunodeficiency virus. Vypracovania popisujú skríning antigénu/protilátok a následné potvrdenie reaktívneho výsledku ďalším testom.","s":"8972–8984, 9012"},{"n":86,"k":"gpos","q":"Ktorý mikroorganizmus je striktne anaeróbny ?","o":["Peptococcus","Escherichia coli","Lactobacillus rhamnosus","Enterococcus faecalis"],"c":[0],"e":"Striktné anaeróby rastú len bez kyslíka, typickými príkladmi sú mnohé klostrídie a gramnegatívne anaeróbne tyčinky. Fakultatívne anaeróby, napríklad enterobaktérie, môžu existovať s kyslíkom aj bez neho.","s":"301–313, 8422–8475"},{"n":87,"k":"diag","q":"Aká je vhodná metóda odberu vzorky z diabetického vredu (povrchová rana) ?","o":["Aspirát v striekačke","Otisková metóda","odber do skúmavky","Krvná kultúra"],"c":[1],"e":"Rozlíšenie kolonizácie od infekcie závisí od klinického obrazu. Samotné zachytenie baktérie z povrchu rany bez známok zápalu ešte nedokazuje infekciu.","s":"681–718, 5430–5472"},{"n":88,"k":"viro","q":"Ktoré ochorenie nezpôsobuje koronavírus ?","o":["COVID-19","MERS","SARS","VHE"],"c":[3],"e":"V starších vypracovaniach sú koronavírusy popísané ako obalené +ssRNA vírusy s helikálnou symetriou a S (spike) glykoproteínom, vrátane SARS. Hepatitída E má iného pôvodcu (HEV). Konkrétne diagnostiku a názvoslovie SARS-CoV-2 tieto poznámky nepokrývajú; pri SARS spomínajú PCR, kultiváciu a ELISA.","s":"8782–8797, 8684"},{"n":89,"k":"viro","q":"Čo je vírus horúčky Dengue (Flavivirus) ?","o":["Obalený RNA vírus","Neobalený RNA vírus","Obalený DNA vírus","Neobalený DNA vírus"],"c":[0],"e":"Flavivírusy sú obalené +ssRNA vírusy s ikosaedrálnou symetriou. Patria medzi ne vírus žltej zimnice, dengue aj kliešťovej encefalitídy; komáre Aedes prenášajú žltú zimnicu a dengue, komáre Anopheles maláriu, nie kliešťovú encefalitídu.","s":"8851–8861, 8875–8886, 11657"},{"n":90,"k":"gneg","q":"Ktorý z nasledujúcich príznakov patrí medzi klasické prejavy brušného týfu ?","o":["Hnačka","Vysoká horúčka","Zvracanie","Kašeľ"],"c":[1],"e":"Brušný týfus spôsobený S. Typhi je systémová nákaza s bakteriemickou vysokou horúčkou; črevné príznaky môžu byť menej výrazné. Žlčník môže byť rezervoárom pri chronickom nosičstve.","s":"6414–6416"},{"n":91,"k":"gneg","q":"Sérotyp O157, H7 patrí k:","o":["Shigella dysenteriae","Salmonella Typhi","Escherichia coli","Vibrio cholerae"],"c":[2],"e":"Sérotyp O157:H7 patrí medzi enterohemoragické E. coli (EHEC/STEC). Shiga-like toxín môže vyvolať krvavé hnačky a hemolyticko-uremický syndróm.","s":"6555, 4790–4800"},{"n":92,"k":"gneg","q":"Ktorá baktéria nepatrí medzi enterobakterie ?","o":["Enterobacter","Citrobacter","Klebsiella","Burkholderia"],"c":[3],"e":"Pseudomonas, Burkholderia, Stenotrophomonas a Acinetobacter sú G− nefermentujúce mikróby, často oportunistické a nozokomiálne. P. aeruginosa je OXI+, má zelený pigment a typickú vôňu jazmínu; vyvoláva aj infekcie popálenín. Serratia je naopak enterobaktéria.","s":"6016–6042, 6068–6082, 6594"},{"n":93,"k":"atyp","q":"Ktorý z nasledujúcich príznakov patrí k syfilisu ?","o":["Tvrdý vred","Bradavice","Výtok","Únava"],"c":[0],"e":"Syfilis (T. pallidum) sa prenáša najmä pohlavne, možný je aj transplacentárny prenos. Primárnym prejavom je obvykle nebolestivý tvrdý vred (ulcus durum). Mäkký bolestivý vred (ulcus molle) je iná choroba, vyvoláva ju H. ducreyi.","s":"8274–8285, 6657"},{"n":94,"k":"myko","q":"Huby sú _____karyoty","a":"eukaryoty","e":"Huby sú eukaryotické organizmy s bunkovou stenou obsahujúcou chitín, mannany a glukány. Membrána obsahuje steroly; môžu sa rozmnožovať pohlavne aj nepohlavne a tvoria kvasinkové či vláknité formy.","s":"2106–2126"},{"n":95,"k":"para","q":"Aká je vhodná metóda spracovania vzorky pri črevných parazitoch ?","o":["Grahamova metóda s Giemsou","Metóda podľa Kato a Faust","Tlustý roztier kapky krvi na sklíčko","Kultivácia na Sabouraud agare"],"c":[1],"e":"Faustova metóda je koncentračná/flotačná metóda so síranom zinočnatým a centrifugáciou, pri ktorej sa parazitárne útvary zachytávajú na krycom sklíčku. Kato je doplnková metóda vyšetrenia stolice.","s":"11147–11163"},{"n":96,"k":"gpos","q":"Čo spôsobuje červenku prasiat ?","o":["Actinobacillus suis","Salmonella Typhimurium","Erysipelothrix rhusiopathiae","Clostridium perfringens"],"c":[2],"e":"E. rhusiopathiae vyvoláva červenku najmä u ošípaných; človek sa nakazí cez poranenú kožu pri manipulácii so zvieratami alebo ich produktmi, typickým prejavom je bolestivý erysipeloid.","s":"7274–7281"},{"n":97,"k":"diag","q":"K čemu slúži TTD v hemokultúrach ?","o":["K identifikácii anaeróbnych baktérií","K určeniu typu hemolýzy","K zisteniu MIC antibiotika","K odlišení bakteriémie od pseudobakteriémie"],"c":[3],"e":"TTD (time to detection) je čas do detekcie pozitivity hemokultúry. Pri porovnaní hemokultúr odobratých z katétra a periférnej žily môže časový rozdiel pomôcť odlíšiť katétrovú sepsu. Zdroj neuvádza jednoduché univerzálne pravidlo pre pseudobakteriémiu.","s":"4424–4426","r":"Test uvádza odlíšenie bakteriémie od pseudobakteriémie. Vypracovania vysvetľujú TTD ako čas do detekcie pozitivity a rozdiel TTD predovšetkým v súvislosti s katétrovou sepsou; nepotvrdzujú uvedené univerzálne rozlíšenie. Pôvodná testová odpoveď zostáva zatiaľ nezmenená."},{"n":98,"k":"diag","q":"Najlepší materiál na vyšetrenie pri akútnej pneumónii je:","o":["Sputum","Krvný obraz","Moč","Výter z nosa"],"c":[0],"e":"Sputum je základný materiál na mikrobiologické vyšetrenie dolných dýchacích ciest. Pri kultivácii treba posúdiť, či vzorka nie je kontaminovaná flórou horných dýchacích ciest (napr. prítomnosťou epitélií).","s":"4683, 7086"},{"n":99,"k":"myko","q":"Aká je približná veľkosť kvasiniek ?","o":["0,5-1 μm","5-10 μm","20-30 μm","50-100 μm"],"c":[1],"e":"Veľkosť kvasiniek závisí od druhu a morfologickej formy. Vypracovania uvádzajú napríklad blastokonídie C. albicans veľké 3–6 µm; všeobecná hodnota 5–10 µm je orientačná.","s":"10145"},{"n":100,"k":"atb","q":"Ktoré antibiotikum patrí medzi beta-laktámy ?","o":["Piperacilín","Klaritromycín","Ciprofloxacín","Doxycyklín"],"c":[0],"e":"Penicilíny (piperacilín), cefalosporíny, monobaktámy (aztreonam) a karbapenémy patria medzi betalaktámy – inhibujú syntézu bakteriálnej steny; nie sú antimykotikami.","s":"2356, 2951–2957, 3030–3050"},{"n":101,"k":"para","q":"Čo je Blattella germanica ?","o":["Štěnice posteľná","Komár piskľavý","Mucha domáca","Rus domáci"],"c":[3]},{"n":102,"k":"gneg","q":"Čím sa líši čeľaď Vibrionaceae od enterobaktérií (okrem rodu Plesiomonas) ?","o":["Sú oxidáza-pozitívne","Sú gram-pozitívne","Neobsahujú LPS","Rastú iba v anaeróbnych podmienkach"],"c":[0],"e":"Vibriá sú G− zakrivené, pohyblivé, fakultatívne anaeróbne tyčinky s polárnym bičíkom. Znášajú vyššie pH a sú oxidáza pozitívne; to pomáha pri odlíšení od enterobaktérií.","s":"6333–6361"},{"n":103,"k":"para","q":"Cysticerky (boubele) vytvára ktorý z uvedených parazitov ?","o":["Echinococcus granulosus","Taenia solium","Diphyllobothrium latum","Ascaris lumbricoides"],"c":[1],"e":"Tasemnice majú skolex s prísavkami (T. solium aj háčiky), strobilu s článkami obsahujúcimi maternicu a vajíčka. T. saginata sa prenáša hovädzím mäsom s cysticerkami, T. solium bravčovým. Vajíčka sa morfologicky typicky nerozlíšia; pomáha vetvenie maternice a skolex. Cysticerkóza človeka vzniká po požití vajíčok T. solium.","s":"11378–11425"},{"n":104,"k":"diag","q":"Nález Pseudomonas aeruginosa vo výtere z rany bez začervenania a klinických príznakov znamená pravdepodobne:","o":["Nekrotizujúcu fasciitídu","Akútnu infekciu","Kolonizáciu","Bakteriémiu"],"c":[2],"e":"Rozlíšenie kolonizácie od infekcie závisí od klinického obrazu. Samotné zachytenie baktérie z povrchu rany bez známok zápalu ešte nedokazuje infekciu.","s":"681–718, 5430–5472"},{"n":105,"k":"gpos","q":"Infekcia Bacillus anthracis je typická ako:","o":["Zooantroponóza","Antroponóza","Sapronóza","Antropozoonóza"],"c":[3],"e":"Antroponózy sa šíria medzi ľuďmi; antropozoonózy, ako brucelóza alebo antrax, sú nákazy prenášané zo zvierat na človeka.","s":"801–850, 6184"},{"n":106,"k":"atyp","q":"Moření vzorky sa používa pri kultivácii ktorých baktérií ?","o":["Mycobacterium tuberculosis","Escherichia coli","Staphylococcus aureus","Streptococcus pyogene"],"c":[0],"e":"Pred kultiváciou mykobaktérií sa bežná sprievodná mikroflóra vzorky potláča dekontamináciou (morením); pred kultiváciou sa vzorka následne neutralizuje.","s":"7836"},{"n":107,"k":"diag","q":"Čo je polyvalentné sérum ?","o":["Sérum obsahujúce protilátky proti jednému antigénu","Sérum s protilátkami proti rôznym antigénom","Sérum bez protilátok","Sérum obsahujúce iba imunitné bunky"],"c":[1]},{"n":108,"k":"atyp","q":"Ktoré typy Chlamydia trachomatis sa vyskytujú ako infekcie v ČR ?","o":["L až P","A až C","D až K","Q až T"],"c":[2],"e":"C. trachomatis: sérotypy A–C vyvolávajú trachóm, D–K urogenitálne infekcie a konjunktivitídu, L1–L3 lymfogranuloma venereum. Psitakózu (ornitózu) spôsobuje C. psittaci, ktorá sa prenáša z vtákov.","s":"7971–8008"},{"n":109,"k":"myko","q":"Ktorá pôda je vhodná na kultiváciu kvasiniek ?","o":["Čokoládový agar","MacConkey agar","MH agar","Sabouraudov agar"],"c":[3],"e":"Sabouraudov agar (s glukózou a často antibakteriálnou prísadou) je bežná pôda pre mikromycéty; Candida na ňom tvorí krémové kolónie. Typická kultivačná teplota vláknitých húb podľa vypracovaní je 28–30 °C.","s":"2126, 9952, 10155"},{"n":110,"k":"viro","q":"Ktoré ochorenie sa neprenáša primárne sexuálne ?","o":["Hepatitída E","Molluscum contagiosum","HPV infekcia","Lymphogranuloma venereum"],"c":[0],"e":"HEV je neobalený +ssRNA vírus šíriaci sa najmä fekálno-orálnou cestou podobne ako HAV. Poznámky uvádzajú diagnostiku dôkazom IgM a real-time PCR.","s":"8684–8694"},{"n":111,"k":"viro","q":"Akú symetriu má kapsida vírusu hepatitídy A ?","o":["Helikálnu","Kubickú","Komplexnú","Asymetrickú"],"c":[1],"e":"HAV je neobalený +ssRNA vírus čeľade Picornaviridae, má ikosaedrálnu kapsidu. Prenáša sa fekálno-orálne, po prekonaní neprechádza do chronického nosičstva. Akútna infekcia sa diagnostikuje anti-HAV IgM (ELISA), IgG pretrvávajú po prekonaní.","s":"1778–1780, 8678–8682"},{"n":112,"k":"gpos","q":"Ktorý mikrób vytvára pozitívny CAMP test?","o":["Staphylococcus aureus","Streptococcus pyogenes","Streptococcus agalactiae","Enterococcus faecalis"],"c":[2],"e":"S. agalactiae (skupina B) má pozitívny CAMP test. Pri stafylokokovej čiare vzniká zosilnená hemolýza v tvare motýlích krídel, umožňujúca odlíšenie od iných streptokokov.","s":"7041–7045"},{"n":113,"k":"atyp","q":"Na čo použijeme zrážanlivú krv v sérológii ?","o":["Mikrobiologickú kultiváciu baktérií","Diagnostiku akútnej malárie","Vyšetrenie hemolytickej anémie","Diagnostiku lymskej boreliózy"],"c":[3],"e":"Lymskú boreliózu prenášajú kliešte. Typické prejavy zahŕňajú erythema migrans, neurologické, kĺbové a srdcové komplikácie, nie primárne respiračné problémy. Na nepriamy dôkaz protilátok zo séra sa používa ELISA a potvrdzujúci imunoblot; pri vybraných vzorkách je možný priamy dôkaz.","s":"8199–8221"},{"n":114,"k":"viro","q":"Čo je vírus hepatitídy A ?","o":["RNA, neobalený vírus","DNA, obalený vírus","RNA, obalený vírus","DNA, neobalený vírus"],"c":[0],"e":"HAV je neobalený +ssRNA vírus čeľade Picornaviridae, má ikosaedrálnu kapsidu. Prenáša sa fekálno-orálne, po prekonaní neprechádza do chronického nosičstva. Akútna infekcia sa diagnostikuje anti-HAV IgM (ELISA), IgG pretrvávajú po prekonaní.","s":"1778–1780, 8678–8682"},{"n":115,"k":"para","q":"Taenia saginata (bezbranná) a Taenia solium (dlhočlánková) neodlíšime na základe:","o":["skrolex","vajíčka","článkov","počet háčikov"],"c":[1],"e":"Tasemnice majú skolex s prísavkami (T. solium aj háčiky), strobilu s článkami obsahujúcimi maternicu a vajíčka. T. saginata sa prenáša hovädzím mäsom s cysticerkami, T. solium bravčovým. Vajíčka sa morfologicky typicky nerozlíšia; pomáha vetvenie maternice a skolex. Cysticerkóza človeka vzniká po požití vajíčok T. solium.","s":"11378–11425"},{"n":116,"k":"gneg","q":"Vibrio je:","o":["Gramnegatívny kokobacil","Grampozitívny diplokok","Gramnegatívna zahnutá tyčinka","Grampozitívna anaeróbna tyčinka"],"c":[2],"e":"Vibriá sú G− zakrivené, pohyblivé, fakultatívne anaeróbne tyčinky s polárnym bičíkom. Znášajú vyššie pH a sú oxidáza pozitívne; to pomáha pri odlíšení od enterobaktérií.","s":"6333–6361"},{"n":117,"k":"gpos","q":"Typický tvar paličky „na bubon\" (drum-stick appearance) má:","o":["Bacillus cereus","Clostridium botulinum","Corynebacterium diphtheriae","Clostridium tetani"],"c":[3],"e":"Clostridium tetani je anaeróbna sporulujúca G+ tyčinka s veľkou terminálnou spórou („palička na bubon“). Tetanový neurotoxín narúša inhibičný nervový prenos a vyvoláva spastické kŕče.","s":"225, 7565–7577, 1138"},{"n":118,"k":"obecna","q":"Když se při metabolizmu tvoří oxid uhličitý a voda, jedná se o:","o":["Aerobní respiraci","Fermentaci","Anaerobní respiraci","Laktátovou fermentaci"],"c":[0],"e":"Fermentácia vytvára neúplne oxidované produkty (organické kyseliny a alkoholy). Aeróbna respirácia využíva kyslík ako koncový akceptor elektrónov a môže viesť k úplnej oxidácii na CO₂ a vodu. Pseudomonády sú nefermentujúce.","s":"287–295, 6007–6016"},{"n":119,"k":"diag","q":"U precipitace je antigen v podobe:","o":["Jednoduchého roztoku","Koloidu","Malé rozpustné částice","Běžné nízkomolekulární látk"],"c":[1],"e":"Precipitácia je reakcia rozpustného antigénu s protilátkou, pri ktorej vzniká nerozpustný komplex. Príkladom je precipitácia kardiolipínu pri RRR alebo Elekov test vzniku precipitačnej línie pri difterickom toxíne.","s":"8321, 7437"},{"n":120,"k":"gneg","q":"Na koho je selektívne určené XLD médium ?","o":["Enterobacter","Campylobacter","Salmonella","Clostridium"],"c":[2],"e":"Na selektívnej XLD pôde možno zachytiť salmonely; identifikácia sa následne potvrdzuje biochemickými a antigénnymi skúškami. XLD slúži aj na odlíšenie ďalších črevných patogénov, nie je výlučne pre salmonely.","s":"6428, 568"},{"n":121,"k":"viro","q":"Kdo způsobuje pravé neštovice ?","o":["Herpes simplex virus","Varicella-zoster virus","Molluscum contagiosum virus","Variola virus"],"c":[3],"e":"Variola virus patrí medzi Orthopoxvirus (Poxviridae). Pravé kiahne boli celosvetovo eradikované očkovaním vakcíniou; rutinné očkovanie proti nim sa preto ukončilo. Pozor: „nikde“ neznamená, že očkovanie proti nim nemôže existovať pri špeciálnych indikáciách.","s":"9875–9892"},{"n":122,"k":"diag","q":"Burriho metóda farbenia sa používa na:","o":["Pouzdra/kapsuly","Gramnegatívne steny","Endospóry","Cytoplazmu"],"c":[0],"e":"Pri Burriho metóde sa farbí bakteriálna bunka a pozadie tušou, puzdro zostáva nefarbené ako svetlý lem okolo bunky.","s":"5918"},{"n":123,"k":"obecna","q":"Pôda s amikacínom je:","o":["Selektívna na gramnegatívne tyčinky","Selektívna na enterokoky a streptokoky","Selektívna na kvasinky","Selektívna na Staphylococcus aureus"],"c":[1],"e":"Selektívna pôda potláča nežiaducu mikroflóru; amikacín patrí k aminoglykozidom, ktoré pôsobia predovšetkým proti G− baktériám.","s":"568, 2402"},{"n":124,"k":"atb","q":"Toxoidová vakcína sa používa proti:","o":["Hepatitíde B","Difterii","Tetanusu","Poliomyelitíde"],"c":[1,2],"e":"Toxoid je inaktivovaný toxín, ktorý si zachováva antigénnosť. Proti záškrtu a tetanu je očkovanie zamerané na tvorbu neutralizačných protilátok proti toxínom, nie priamo proti baktérii.","s":"4026–4074, 7437, 7557–7580"},{"n":125,"k":"myko","q":"Kto produkuje aflatoxín? (uveď rod aj druh)","a":"Aspergillus flavus","e":"Aflatoxín je hepatotoxický a hepatokarcinogénny mykotoxín produkovaný najmä Aspergillus flavus a A. parasiticus; môže kontaminovať olejnaté potraviny a orechy.","s":"10029, 10330"},{"n":126,"k":"gpos","q":"Kdo způsobuje horečku omladnic ?","o":["Escherichia coli","Staphylococcus aureus","Streptococcus pneumoniae","Streptococcus pyogenes"],"c":[3],"e":"S. pyogenes (Lancefield A) je beta-hemolytický G+ kok v retiazkach. Spôsobuje angínu, spálu pri produkcii pyrogénnych exotoxínov, erysipel a ďalšie kožné infekcie; S. agalactiae (B) je tiež typicky beta-hemolytický.","s":"6974–6994, 7041–7045"},{"n":127,"k":"gneg","q":"Ktoré sérovary Vibrio cholerae sú chorobovo relevantné ?","o":["O1, O139","H5, N12","B7, K9","L3, M4"],"c":[0],"e":"V. cholerae séroskupiny O1 a O139 spôsobujú epidemickú choleru. Cholera sa prejavuje výraznou vodnatou hnačkou a dehydratáciou.","s":"6353–6361"},{"n":128,"k":"atyp","q":"Diagnostika lymskej boreliózy zahŕňa:","o":["Stanovení anti-HBs protilátek","ELISA, Western blot, PCR","Kultiváciu na krvnom agare","Latexová aglutinace"],"c":[1],"e":"Lymskú boreliózu prenášajú kliešte. Typické prejavy zahŕňajú erythema migrans, neurologické, kĺbové a srdcové komplikácie, nie primárne respiračné problémy. Na nepriamy dôkaz protilátok zo séra sa používa ELISA a potvrdzujúci imunoblot; pri vybraných vzorkách je možný priamy dôkaz.","s":"8199–8221"},{"n":129,"k":"para","q":"Diagnostika toxoplazmózy sa vykonáva pomocou:","o":["Kultivácie na Sabouraudovom agare","Röntgen hrudníka","ELISA, KFR","Testu na latentnú tuberkulózu (IGRA)"],"c":[2],"e":"Toxoplazmóza sa diagnostikuje predovšetkým nepriamym dôkazom špecifických protilátok; KFR stanovuje celkové imunoglobulíny, ELISA umožňuje rozlíšiť ich triedy a pomáha odhadnúť štádium infekcie.","s":"10868–10890"},{"n":130,"k":"myko","q":"Na které médium kultivujeme houby ?","o":["Buffered charcoal yeast extract (BCYE)","Czapek-Dox agar","Lowenstein-Jensen půda","Sabouraudův agar"],"c":[3],"e":"Sabouraudov agar (s glukózou a často antibakteriálnou prísadou) je bežná pôda pre mikromycéty; Candida na ňom tvorí krémové kolónie. Typická kultivačná teplota vláknitých húb podľa vypracovaní je 28–30 °C.","s":"2126, 9952, 10155"},{"n":131,"k":"viro","q":"Virus hepatitidy A (HAV) - které tvrzení je správné ?","o":["Nikdy nepřechází do chronicity","Přechází do chronicity u 5-10 % dospělých pacientů","Přechází do chronicity pouze u imunokompromitovaných","Přechází do chronicity, ale jen při koinfekci s HBV"],"c":[0],"e":"HAV je neobalený +ssRNA vírus čeľade Picornaviridae, má ikosaedrálnu kapsidu. Prenáša sa fekálno-orálne, po prekonaní neprechádza do chronického nosičstva. Akútna infekcia sa diagnostikuje anti-HAV IgM (ELISA), IgG pretrvávajú po prekonaní.","s":"1778–1780, 8678–8682"},{"n":132,"k":"para","q":"Faustova metóda se používá k diagnostice střevních parazitů a spočívá v:","o":["Mikroskopickém vyšetření stěrů z krku","Centrifugaci se síranem zinečnatým","Kultivaci na Sabouraudově agaru","Detekci protilátek ELISA"],"c":[1],"e":"Faustova metóda je koncentračná/flotačná metóda so síranom zinočnatým a centrifugáciou, pri ktorej sa parazitárne útvary zachytávajú na krycom sklíčku. Kato je doplnková metóda vyšetrenia stolice.","s":"11147–11163"},{"n":133,"k":"atb","q":"Co je pravda o Persterilu ?","o":["Je ideální pro dezinfekci rukou","Je halogenová dezinfekce","Znehodnocuje kovové předměty","Je enzymatický čisticí prostředek"],"c":[2],"e":"Persteril je kyselina peroctová, patrí medzi peroxidy, nie halogénové dezinfekcie. Vypracovania upozorňujú na jej agresivitu, nestabilitu a odfarbovanie textílií.","s":"2270–2278"},{"n":134,"k":"atb","q":"Pri akej teplote prebieha horkovzdušná sterilizácia ?","o":["200-220 °C","100-120 °C","50-70 °C","160-180 °C"],"c":[3],"e":"Pri teplovzdušnej sterilizácii sa podľa teploty a prístroja mení doba expozície; vypracovania uvádzajú 160–180 °C (napr. 180 °C/20 min pri nútenej cirkulácii).","s":"2212–2214"},{"n":135,"k":"gpos","q":"Ktorá baktéria vytvára tzv. „palisádové\" usporiadanie ?","o":["Corynebacterium diphtheriae","Staphylococcus aureus","Escherichia coli","Bacillus subtilis"],"c":[0],"e":"Corynebacterium tvorí G+ nesporulujúce kyjovité tyčinky v palisádach alebo tvare havraních krídel. Toxigénny C. diphtheriae spôsobuje záškrt; rozhodujúca je produkcia difterického toxínu, ktorú možno overiť Elekovým testom.","s":"7433–7437"},{"n":136,"k":"viro","q":"Aká je inkubačná doba hepatitídy A (HAV) ?","o":["1-3 dni","2-4 týždne","6-8 týždňov","3-6 mesiacov"],"c":[1],"e":"HAV je neobalený +ssRNA vírus čeľade Picornaviridae, má ikosaedrálnu kapsidu. Prenáša sa fekálno-orálne, po prekonaní neprechádza do chronického nosičstva. Akútna infekcia sa diagnostikuje anti-HAV IgM (ELISA), IgG pretrvávajú po prekonaní.","s":"1778–1780, 8678–8682"},{"n":137,"k":"viro","q":"Aká je inkubačná doba vztekliny ?","o":["6-8 týždňov","1-3 dni","1-2 mesiace","3-6 mesiacov"],"c":[2],"e":"Lyssavirus spôsobuje besnotu (rabies). Má výrazný neurotropizmus; z miesta vstupu preniká retrográdnym axonálnym transportom do CNS. Inkubácia býva variabilná podľa miesta a rozsahu nákazy, poznámky uvádzajú 10 dní až roky.","s":"9326–9357"},{"n":138,"k":"diag","q":"Pomocou imunoflurescencie vyšetríme:","o":["antigén","protilátky","ani jedno","antigén aj protilátky"],"c":[3],"e":"Priama imunofluorescencia môže preukázať antigén vo vzorke, nepriama špecifické protilátky v sére. Poznámky uvádzajú napríklad priamy dôkaz treponém a sérologický dôkaz legionel.","s":"6243, 8303"},{"n":139,"k":"diag","q":"Protilátky proti patogenům vyšetříme pomocí:","o":["ELISA","Indirektní imunofluorescence pro detekci antigenu","PCR detekce bakteriální DNA","Test citlivosti na antibiotika (disk-diffusion)"],"c":[0],"e":"ELISA sa využíva na dôkaz antigénov aj špecifických protilátok; moderné kombinované testy HIV napríklad zachytávajú antigén p24 aj protilátky.","s":"9012, 4687"},{"n":140,"k":"gneg","q":"Jaké ATB je vhodné na léčbu Pseudomonas aeruginosa ?","o":["Cefotaxim","Ceftazidim","Cefuroxim","Amoxicilin"],"c":[1],"e":"Poznámky medzi antipseudomonádové antibiotiká zaraďujú piperacilín, ceftazidím, cefepím a ďalšie skupiny. P. aeruginosa ľahko získava viacnásobnú rezistenciu, takže rozhoduje citlivosť konkrétneho izolátu.","s":"6042"},{"n":141,"k":"atb","q":"Jakého ATB se nebude týkat ESBL produkce ?","o":["Ceftazidim","Cefotaxim","Amikacin","Piperacilin-tazobaktam"],"c":[2],"e":"ESBL sú betalaktamázy s rozšíreným spektrom, často u E. coli a klebsiel, štiepiace betalaktámový kruh; gény sa šíria plazmidmi. Amikacín je aminoglykozid, teda nie substrát ESBL, hoci baktéria môže mať nezávislú aminoglykozidovú rezistenciu.","s":"2609–2619, 2368"},{"n":142,"k":"atb","q":"Vyberte antiparazitikum - antihelmintikum:","o":["Acyklovir","Azitromycín","Flukonazol","Albendazol"],"c":[3],"e":"Albendazol patrí medzi benzimidazolové antihelmintiká – používa sa pri viacerých nematodózach a tkanivových cestodózach.","s":"3923, 3975"},{"n":143,"k":"para","q":"Vyberte, co nepatří mezi hlístice (Nematoda):","o":["Hymenolepis nana","Ascaris lumbricoides","Enterobius vermicularis","Trichuris trichiura"],"c":[0],"e":"Hymenolepis nana (tasemnica detská) a Diphyllobothrium latum (škárovec široký) sú cestódy, nie hlístice ani motolice.","s":"11496–11512"},{"n":144,"k":"para","q":"Vyberte špatnou dvojici:","o":["Borrelia burgdorferi - Ixodes","Plasmodium malariae - Ixodes","Plasmodium falciparum - Anopheles","Babesia microti - Ixodes"],"c":[1],"e":"Maláriu prenáša samička komára Anopheles, v ktorom prebieha pohlavný vývoj plazmódií. Gametocyty vznikajú v erytrocytoch a komár ich nasáva zo svojho hostiteľa; infekčným štádiom pre človeka sú sporozoity. P. falciparum môže spôsobiť najzávažnejšiu formu malárie. Ixodes je kliešť.","s":"10907–10923, 10955–10959"},{"n":145,"k":"viro","q":"Do jaké skupiny virů patří virus způsobující šestou dětskou nemoc ?","o":["Parvoviridae","Paramyxoviridae","Herpesviridae","Togaviridae"],"c":[2],"x":"exanthema subitum","e":"Šiesta detská choroba (exanthema subitum, roseola infantum) je spôsobená najmä HHV-6B, rodom Roseolovirus v podčeľadi Betaherpesvirinae, u časti pacientov aj HHV-7. Typická je horúčka a následná vyrážka.","s":"9673, 9700–9717"},{"n":146,"k":"diag","q":"Když k laboratornímu antigenu přidáme sérum a dojde k aglutinaci, co to znamená ?","o":["Došlo ke kontaminaci vzorku fibrinem","Sérum obsahuje vysokou koncentraci komplementu","Antigen je bakteriální toxoid a reaguje nespecificky","Pacient má protilátky proti danému antigenu"],"c":[3],"e":"Pri aglutinácii sa antigénne častice zhlukujú pôsobením príslušných protilátok. Ak pridávame antigén známej špecificity k pacientovmu séru, testujeme prítomnosť protilátok.","s":"6438, 8397"},{"n":147,"k":"diag","q":"Precipitace je reakce s:","o":["Solubilním (koloidním) antigenem","Čistě opsonizovaným antigenem v přítomnosti komplementu","Povrchovým antigenem pevně navázaným na erytrocytech","Kompletním virovým partiklem vyvolávajícím hemaglutinaci"],"c":[0],"e":"Precipitácia je reakcia rozpustného antigénu s protilátkou, pri ktorej vzniká nerozpustný komplex. Príkladom je precipitácia kardiolipínu pri RRR alebo Elekov test vzniku precipitačnej línie pri difterickom toxíne.","s":"8321, 7437"},{"n":148,"k":"diag","q":"Vyberte špatnou žádost na žádance:","o":["Stolice na toxin Clostridium difficile","Výtěr z rekta na Clostridium difficile","Hemokultura při febriliích nejasné etiologie","Moč na kultivaci a citlivost při dysur"],"c":[1],"x":"špatně — C. difficile se vyšetřuje ze stolice","e":"Pri podozrení na C. difficile sa vyšetruje kusová stolica, najmä prítomnosť toxínov, nie obyčajný rektálny výter.","s":"4883–4885, 7583–7628"},{"n":149,"k":"atyp","q":"Malachitová zeleň se používá u Ziehl-Neelsena barvení na:","o":["Fixaci preparátu na sklíčku","Barvení acidorezistentních bakterií","Dobarení pozadí","Detekci kvasinek v kultuře"],"c":[2],"e":"Mykobaktérie sa pri Ziehlovom–Neelsenovom farbení zafarbia karbolfuchsínom, zostávajú červené/ružové po odfarbení kyslým alkoholom. Vypracovania uvádzajú ako kontrastné farbivo metylénovú modrú; malachitová zeleň v testovej otázke je alternatívnym dofarbovaním, ktoré tu nie je explicitne uvedené.","s":"7759–7761"},{"n":150,"k":"gneg","q":"Které faktory jsou potřebné pro kultivaci Haemophilus influenzae ?","o":["Faktor V a faktor Z","Faktor Z a faktor Y","Faktor X a faktor Y","Faktor X a faktor V"],"c":[3],"e":"H. influenzae potrebuje faktor X (hemín) aj V (NAD/NADP). Na krvnom agare rastie okolo hemolyzujúcej stafylokokovej čiary (satelitizmus), bacitracín potláča sprievodnú flóru. V čokoládovom agare sú potrebné rastové faktory dostupné bez stafylokoka.","s":"6623–6642"},{"n":151,"k":"atyp","q":"Na diagnostiku čeho použijeme srážlivou krev?","o":["Lymská borelióza (Borelia)","Tuberkulóza","Mykózy kůže","Infekce močových cest"],"c":[0],"e":"Lymskú boreliózu prenášajú kliešte. Typické prejavy zahŕňajú erythema migrans, neurologické, kĺbové a srdcové komplikácie, nie primárne respiračné problémy. Na nepriamy dôkaz protilátok zo séra sa používa ELISA a potvrdzujúci imunoblot; pri vybraných vzorkách je možný priamy dôkaz.","s":"8199–8221"},{"n":152,"k":"viro","q":"Kdo z uvedených má největší riziko nákazy hepatitidou C ?","o":["Dlouhodobě dialyzovaní pacienti","Narkomani","Pacienti po transfuzii před rokem 1992","Zdravotníci manipulující s neporušenou kůží"],"c":[1],"e":"HCV sa prenáša hlavne krvou, najmä kontaminovanými ihlami. Sexuálny a vertikálny prenos sú možné, ale menej efektívne. Diagnostika zahŕňa anti-HCV protilátky a priamy dôkaz RNA PCR.","s":"8944–8948, 5364"},{"n":153,"k":"diag","q":"Při bakteriurii bez příznaků je nutno přeléčit koho?","o":["Dospívající dívky","všechny","Hlavně těhotné ženy","Pacienti po proběhlé virové infekci"],"c":[2],"e":"Asymptomatická bakteriúria znamená opakovaný významný nález baktérií v moči bez príznakov. Vypracovania uvádzajú okrem tehotných aj ďalšie osobitné skupiny. Odpoveď „len u tehotných“ je preto príliš absolútna; ide o učebný materiál z roku 2020, nie aktuálne klinické odporúčanie.","s":"5199"},{"n":154,"k":"gpos","q":"Napište nejvýznamnější rod aerobních G+ sporulujicich tyčinek","a":"Bacillus","e":"Endospóry umožňujú prežitie nepriaznivých podmienok. Typickými G+ sporulujúcimi tyčinkami sú aeróbne bacily rodu Bacillus a anaeróbne klostrídie. Mykobaktérie endospóry netvoria.","s":"219–225, 7323–7327, 7557–7560"},{"n":155,"k":"para","q":"Latinský název muňky","a":"Phthirus pubis","e":"Voš muňka osídľuje najmä pubické ochlpenie, prenáša sa pri blízkom/pohlavnom kontakte a spôsobuje svrbenie. Vypracovania používajú starší názov Pediculus pubis, test uvádza Phthirus pubis.","s":"11631"},{"n":156,"k":"gneg","q":"Klinicky nejvýznamnější serotyp haemophillus influenzae?","o":["a73","OH-1","W135","B"],"c":[3],"e":"Najvýznamnejší opuzdrený sérotyp H. influenzae je b (Hib); jeho puzdro je faktor virulencie. Vypracovania uvádzajú očkovanie proti invazívnym Hib infekciám detí.","s":"6631, 4072"},{"n":157,"k":"diag","q":"Při kultivaci z rány otiskovou metodou byla nalezena Pseudomonas aeruginosa, rána je jinak klidná, bez začervenání. Nejspíš se jedná o:","o":["kolonizáciu","súčasť normálnej mikroflóry","prechodný nález","falošne pozitívny nález"],"c":[0],"e":"Rozlíšenie kolonizácie od infekcie závisí od klinického obrazu. Samotné zachytenie baktérie z povrchu rany bez známok zápalu ešte nedokazuje infekciu.","s":"681–718, 5430–5472"},{"n":158,"k":"viro","q":"Který test nepoužíváme k průkazu COVID-19 ?","o":["RT-PCR","MALDI-TOF","Antigenní test z nosohltanu","Sérologický ELISA test"],"c":[1],"e":"V starších vypracovaniach sú koronavírusy popísané ako obalené +ssRNA vírusy s helikálnou symetriou a S (spike) glykoproteínom, vrátane SARS. Hepatitída E má iného pôvodcu (HEV). Konkrétne diagnostiku a názvoslovie SARS-CoV-2 tieto poznámky nepokrývajú; pri SARS spomínajú PCR, kultiváciu a ELISA.","s":"8782–8797, 8684"},{"n":159,"k":"para","q":"Pro jakého helminta není člověk vhodným hostitelem, larva nemůže dokončit svůj vývoj a zůstává tak v napadených orgánech ?","a":"Toxocara cati","e":"Toxocara cati (mačacia) a T. canis (psia škrkavka) vyvolávajú u človeka larválnu toxokarózu. Človek je náhodný hostiteľ, v ktorom larvy nedospievajú, ostávajú v tkanivách a môžu poškodiť oko či vnútorné orgány.","s":"11054–11060"},{"n":160,"k":"atb","q":"Kde jsou vypsaní dva zástupci cefalosporinů 1. generace:","o":["Ceftazidim, Cefoperazon","Ceftriaxon, Cefotaxim","Cefalexin, Cefazolin","Cefepim, Ceftobipro"],"c":[2],"e":"Cefalosporíny prvej generácie sa vyznačujú výraznejšou aktivitou proti G+ baktériám; vypracovania uvádzajú ako príklady cefazolín a cefadroxil.","s":"2996–3008"},{"n":161,"k":"gpos","q":"Která bakterie způsobuje syndrom toxického šoku ?","a":"S.aureus","e":"S. aureus môže tvoriť TSST-1, superantigén vyvolávajúci masívnu imunitnú odpoveď a syndróm toxického šoku.","s":"6879, 6901"},{"n":162,"k":"gpos","q":"U čeho používáme k diagnostice optochinový test ?","a":"S. Pneumoniae","e":"Pneumokok je G+ lancetovitý diplokok s alfa-hemolýzou. Jeho polysacharidové puzdro bráni fagocytóze; spôsobuje pneumónie, otitídy a sinusitídy. Na odlíšenie od viridujúcich ústnych streptokokov je citlivý na optochín.","s":"7071–7086"},{"n":163,"k":"gneg","q":"Při kultivaci výtěru z krku používáme taky stafylokokovou čáru a disk s bacitracinem, pro koho ?","a":"Hemofily","e":"H. influenzae potrebuje faktor X (hemín) aj V (NAD/NADP). Na krvnom agare rastie okolo hemolyzujúcej stafylokokovej čiary (satelitizmus), bacitracín potláča sprievodnú flóru. V čokoládovom agare sú potrebné rastové faktory dostupné bez stafylokoka.","s":"6623–6642"},{"n":164,"k":"para","q":"Co může způsobit elefantiázu?","o":["Prvoci","Tasemnice","Motolice","Filárie"],"c":[3],"e":"Filárie sú helminty s larvami kolujúcimi v krvi alebo koži a prenosom krv sajúcim hmyzom. Wuchereria bancrofti a Brugia môžu poškodiť lymfatické cievy, čo vedie k lymfedému až elefantiáze.","s":"11187–11202"},{"n":165,"k":"para","q":"Na co nemůžeme použít diskový test citlivosti na ATB?","o":["Giardia lamblia","Escherichia coli","Staphylococcus aureus","Pseudomonas aeruginosa"],"c":[0],"e":"Giardia intestinalis (lamblia) je prvok, nie baktéria. Trofozoit sa prisáva ventrálnym diskom k sliznici tenkého čreva a vyvoláva malabsorpciu. Diagnostikuje sa mikroskopiou cyst/trofozoitov alebo dôkazom antigénu v stolici, nie krvným náterom či bakteriálnym diskovým testom.","s":"10773–10783"},{"n":166,"k":"viro","q":"Kam patří Coxsackie viry?","o":["Herpesviridae","Picornaviridae","Flaviviridae","Retroviridae"],"c":[1],"e":"Picornaviridae sú malé neobalené vírusy s pozitívnou jednovláknovou RNA a kubickou (ikosaedrálnou) symetriou kapsidy. Patria sem enterovírusy vrátane Coxsackie vírusov.","s":"1774–1780, 8610–8618"},{"n":167,"k":"viro","q":"Retroviry jsou:","o":["Obalené DNA viry","Neobalené DNA viry","Obalené RNA viry","Neobalené RNA viry"],"c":[2],"e":"Retrovírusy majú obal a +ssRNA genóm, reverzná transkriptáza vytvára DNA, ktorá sa integruje do hostiteľského genómu. HIV = human immunodeficiency virus. Vypracovania popisujú skríning antigénu/protilátok a následné potvrdenie reaktívneho výsledku ďalším testom.","s":"8972–8984, 9012"},{"n":168,"k":"atb","q":"Na které antibiotikum nemá vliv ESBL rezistence?","o":["Piperacilin-tazobaktam","Cefotaxim","Ceftazidim","Amikacin"],"c":[3],"e":"ESBL sú betalaktamázy s rozšíreným spektrom, často u E. coli a klebsiel, štiepiace betalaktámový kruh; gény sa šíria plazmidmi. Amikacín je aminoglykozid, teda nie substrát ESBL, hoci baktéria môže mať nezávislú aminoglykozidovú rezistenciu.","s":"2609–2619, 2368"},{"n":169,"k":"gpos","q":"Napsat původce spály","a":"S. pyogenes skupiny A","e":"S. pyogenes (Lancefield A) je beta-hemolytický G+ kok v retiazkach. Spôsobuje angínu, spálu pri produkcii pyrogénnych exotoxínov, erysipel a ďalšie kožné infekcie; S. agalactiae (B) je tiež typicky beta-hemolytický.","s":"6974–6994, 7041–7045"},{"n":170,"k":"gneg","q":"Špatně kultivovatelná bakterie je:","o":["Haemophilus influenzae","Escherichia coli","Staphylococcus aureus","Pseudomonas aeruginosa"],"c":[0],"e":"H. influenzae potrebuje faktor X (hemín) aj V (NAD/NADP). Na krvnom agare rastie okolo hemolyzujúcej stafylokokovej čiary (satelitizmus), bacitracín potláča sprievodnú flóru. V čokoládovom agare sú potrebné rastové faktory dostupné bez stafylokoka.","s":"6623–6642"},{"n":171,"k":"obecna","q":"Typ metabolismu, při kterém vznikají kyseliny, aldehydy a alkoholy, je:","o":["Aerobní respirace","Fermentace","Fotosyntéza","Oxidativní fosforylace"],"c":[1],"e":"Fermentácia vytvára neúplne oxidované produkty (organické kyseliny a alkoholy). Aeróbna respirácia využíva kyslík ako koncový akceptor elektrónov a môže viesť k úplnej oxidácii na CO₂ a vodu. Pseudomonády sú nefermentujúce.","s":"287–295, 6007–6016"},{"n":172,"k":"para","q":"Anopheles je","o":["kliešť","mucha","komár","ploštica"],"c":[2],"e":"Maláriu prenáša samička komára Anopheles, v ktorom prebieha pohlavný vývoj plazmódií. Gametocyty vznikajú v erytrocytoch a komár ich nasáva zo svojho hostiteľa; infekčným štádiom pre človeka sú sporozoity. P. falciparum môže spôsobiť najzávažnejšiu formu malárie. Ixodes je kliešť.","s":"10907–10923, 10955–10959"},{"n":173,"k":"gneg","q":"Chronický zánět žlučových cest je při","o":["hepatitida A","chřipka","spalničkách","břišní tyfus"],"c":[3],"e":"Brušný týfus spôsobený S. Typhi je systémová nákaza s bakteriemickou vysokou horúčkou; črevné príznaky môžu byť menej výrazné. Žlčník môže byť rezervoárom pri chronickom nosičstve.","s":"6414–6416"},{"n":174,"k":"viro","q":"Co není u diagnostiky COVIDu ?","o":["kultivace na buněčné kultuře","PCR","antigen test","sérologické testy"],"c":[0],"e":"V starších vypracovaniach sú koronavírusy popísané ako obalené +ssRNA vírusy s helikálnou symetriou a S (spike) glykoproteínom, vrátane SARS. Hepatitída E má iného pôvodcu (HEV). Konkrétne diagnostiku a názvoslovie SARS-CoV-2 tieto poznámky nepokrývajú; pri SARS spomínajú PCR, kultiváciu a ELISA.","s":"8782–8797, 8684"},{"n":175,"k":"para","q":"C. A. T. by sme použili pri diagnostike ?","a":"Trichomonády","e":"Trichomonas vaginalis je bičíkatý prvok netvoriaci cysty. Na priamy dôkaz sa vyšetrujú živé trofozoity vo vaginálnom sekréte, močovom sedimente alebo výtere z uretry. Konkrétnu skratku C.A.T. vypracovania nespomínajú.","s":"10785–10795"},{"n":176,"k":"atyp","q":"Co nezpůsobuje Chlamydia trachomatis?","o":["uretritidu","psitakózu","konjunktivitidu","cervicitidu"],"c":[1],"e":"C. trachomatis: sérotypy A–C vyvolávajú trachóm, D–K urogenitálne infekcie a konjunktivitídu, L1–L3 lymfogranuloma venereum. Psitakózu (ornitózu) spôsobuje C. psittaci, ktorá sa prenáša z vtákov.","s":"7971–8008"},{"n":177,"k":"gneg","q":"Co se šíří vo formě aerosolu (v klimatizacích)?","o":["E. coli","Salmonella","Legionella","Clostridium"],"c":[2],"e":"Legionella pneumophila je G− tyčinka vyžadujúca cysteín a železo (BCYE pôda). Nákaza sa typicky prenáša inhaláciou kontaminovaného vodného aerosólu z prostredia; môže vyvolať ťažkú pneumóniu.","s":"6229–6245"},{"n":178,"k":"gpos","q":"Od akého zvieraťa môžeme mať najčastejšie erysipeloid ?","a":"prasa/kapor","e":"E. rhusiopathiae vyvoláva červenku najmä u ošípaných; človek sa nakazí cez poranenú kožu pri manipulácii so zvieratami alebo ich produktmi, typickým prejavom je bolestivý erysipeloid.","s":"7274–7281"},{"n":179,"k":"obecna","q":"Jaké protilátky jsou u parazitárních infekcí","o":["IgA","IgG","IgM","IgE"],"c":[3],"e":"IgE sa viaže na mastocyty a bazofily; jeho význam je okrem alergie aj v obrane proti parazitom, najmä helmintom.","s":"1477–1500"},{"n":180,"k":"diag","q":"Když změníme zvětšení na mikroskopu z 10x na 100x, co budeme muset vždycky změnit ?","o":["clona","okulátor","kondenzátor","objektiv"],"c":[3]},{"n":181,"k":"gneg","q":"Čím se liší nefermentující bakterie ?","o":["Barvou kolonií","Co přesně nefermentují","Tvarem tyčinky","Vůní"],"c":[1],"e":"Pseudomonas, Burkholderia, Stenotrophomonas a Acinetobacter sú G− nefermentujúce mikróby, často oportunistické a nozokomiálne. P. aeruginosa je OXI+, má zelený pigment a typickú vôňu jazmínu; vyvoláva aj infekcie popálenín. Serratia je naopak enterobaktéria.","s":"6016–6042, 6068–6082, 6594"},{"n":182,"k":"atyp","q":"Aké príznaky nie sú typické pre lymskú boreliózu ?","o":["Červená vyrážka","Bolesti kloubů","Respirační potíže","Únava"],"c":[2],"e":"Lymskú boreliózu prenášajú kliešte. Typické prejavy zahŕňajú erythema migrans, neurologické, kĺbové a srdcové komplikácie, nie primárne respiračné problémy. Na nepriamy dôkaz protilátok zo séra sa používa ELISA a potvrdzujúci imunoblot; pri vybraných vzorkách je možný priamy dôkaz.","s":"8199–8221"},{"n":183,"k":"gneg","q":"Pre ktorú baktériu je typický plazivý pohyb ?","a":"Proteus","e":"Proteus je vďaka bičíkom výrazne pohyblivý; plazivý (swarming) rast je typický na vhodných pevných pôdach.","s":"6596"},{"n":184,"k":"gneg","q":"Která z těchto bakterií nevyroste na Endově půdě ?","o":["Escherichia coli","Pseudomonas aeruginosa","Salmonella Typhimurium","Staphylococcus aureus"],"c":[3],"e":"Endova pôda je selektívno-diagnostická pôda na G− črevné tyčinky a rozlíšenie fermentácie laktózy; G+ stafylokoky sú potlačené.","s":"568–580, 6428"},{"n":185,"k":"gpos","q":"Kdo je původcem píštělí ?","o":["Actinomyces israeli","Staphylococcus epidermidis","Escherichia coli","Streptococcus pyogenes"],"c":[0],"e":"Actinomyces israelii je vláknito rastúca G+ baktéria normálnej flóry, ktorá môže vyvolať chronickú aktinomykózu s infiltrátmi a fistulami, z ktorých vyteká hnis s drúzami.","s":"7682–7690"},{"n":186,"k":"diag","q":"V druhé fázi anaerostatu reaguje:","o":["Dusíka kyslík","Vodík a kyslík","Oxid uhličitý a vodík","Kyslík a helium"],"c":[1],"e":"Generátor anaerobiózy vytvára vodík a oxid uhličitý. Na paládiovom katalyzátore vodík reaguje s kyslíkom za vzniku vody; kyslík sa tak odstraňuje z atmosféry anaerostatu.","s":"7720–7730"},{"n":187,"k":"viro","q":"Inkubační doba spalniček:","o":["8 dní","3 dni","11 dní","28 dní"],"c":[2],"e":"Vírus osýpok patrí do rodu Morbillivirus a čeľade Paramyxoviridae, je obalený −ssRNA vírus. Je mimoriadne nákazlivý, šíri sa dýchacími cestami a očkuje sa živou atenuovanou MMR vakcínou.","s":"9281–9287"},{"n":188,"k":"diag","q":"Co neuděláme, když jsou hemokultury pozitivní:","o":["Gramovo barvení","Subkultivace na agarech","Test citlivosti na antibiotika","Přímá identifikace"],"c":[3],"e":"Pri pozitívnej hemokultúre sa podľa poznámok ďalej kultivuje na pevných pôdach, aby sa získal izolát na identifikáciu a skúšky citlivosti. Priamy dôkaz patogéna zo vzorky je iná diagnostická stratégia; absolútne tvrdenie o nemožnosti priamej identifikácie je príliš silné.","s":"4325–4327","r":"Test označuje priamu identifikáciu za postup, ktorý sa pri pozitívnej hemokultúre nevykonáva. Vypracovania opisujú následnú subkultiváciu na pevných pôdach a osobitne priamy dôkaz agens v pôvodnej vzorke; otázku priamej identifikácie z pozitívnej hemokultúry výslovne nerozhodujú. Pôvodná testová odpoveď zostáva zatiaľ nezmenená."},{"n":189,"k":"viro","q":"Na jaké buňky \"útočí\" HIV ?","a":"CD4+ T lymfocyty","e":"HIV je retrovírus, ktorý sa viaže na receptor CD4 a koreceptory na cieľových bunkách. Úbytok pomocných T-lymfocytov oslabuje bunkovú imunitu a vedie k oportunistickým infekciám.","s":"8980–9015"},{"n":190,"k":"para","q":"Český název demodex folliculorum ?","a":"Trudník tukový","e":"Demodex folliculorum (trudník tukový) a D. brevis žijú v mazových žľazách a vlasových folikuloch.","s":"11576"},{"n":191,"k":"gpos","q":"Clostridia jsou ?","a":"G+ anaerobní sporulující tyčinky","e":"Endospóry umožňujú prežitie nepriaznivých podmienok. Typickými G+ sporulujúcimi tyčinkami sú aeróbne bacily rodu Bacillus a anaeróbne klostrídie. Mykobaktérie endospóry netvoria.","s":"219–225, 7323–7327, 7557–7560"},{"n":192,"k":"gneg","q":"Která ze salmonel je zoopatogenní ?","o":["Paratyphi A","Enteritidis","Typhimurium","Paratyphi C"],"c":[1,2],"e":"Antropopatogénne salmonely (Typhi, Paratyphi) spôsobujú systémové ochorenia. Primárne zoopatogénne sérovary Enteritidis a Typhimurium spôsobujú prevažne gastroenteritídy prenášané potravou.","s":"6408–6432"},{"n":193,"k":"gneg","q":"Vyberte kultivačně choulostivou bakterii","a":"Neisseria gonorrhoeae","e":"Gonokoky sú veľmi kultivačne náročné a citlivé na zmeny teploty; vyžadujú vhodnú transportnú pôdu a obohatený čokoládový agar.","s":"6717, 6740–6750"},{"n":194,"k":"gpos","q":"Faktory virulence Bacillus anthracis","a":"pouzdro a toxin","e":"B. anthracis je G+ sporulujúci nepohyblivý bacil s puzdrom a toxínmi, pôvodca antraxu. Prenáša sa najmä z infikovaných zvierat a ich produktov; podľa vstupnej brány vznikajú rôzne klinické formy. Bacily sú kultivačne nenáročné.","s":"7327–7358"},{"n":195,"k":"gpos","q":"Bacillus je","a":"aerobní G+ sporulující","e":"Endospóry umožňujú prežitie nepriaznivých podmienok. Typickými G+ sporulujúcimi tyčinkami sú aeróbne bacily rodu Bacillus a anaeróbne klostrídie. Mykobaktérie endospóry netvoria.","s":"219–225, 7323–7327, 7557–7560"},{"n":196,"k":"viro","q":"Ribozomy virů","o":["nejsou","jsou menší než u eukaryot","větší než u eukaryot","stejně velké"],"c":[0],"e":"Vírusy sú nebunkové infekčné častice s DNA alebo RNA, nemajú vlastné ribozómy. Na tvorbu svojich bielkovín využívajú hostiteľskú bunku.","s":"1703–1707, 1853–1863"},{"n":197,"k":"diag","q":"U pozitivní hemokultury dále neprovádíme:","o":["přímý průkaz patogena","Gramovo barvení","subkultivace na agarech","test citlivosti na ATB"],"c":[0],"e":"Pri pozitívnej hemokultúre sa podľa poznámok ďalej kultivuje na pevných pôdach, aby sa získal izolát na identifikáciu a skúšky citlivosti. Priamy dôkaz patogéna zo vzorky je iná diagnostická stratégia; absolútne tvrdenie o nemožnosti priamej identifikácie je príliš silné.","s":"4325–4327","r":"Test označuje priamy dôkaz patogéna za postup, ktorý sa po pozitivite hemokultúry nevykonáva. Vypracovania uvádzajú následnú kultiváciu na pevných pôdach a osobitne priamy dôkaz agens zo vzorky; konkrétnu formuláciu otázky výslovne nerozhodujú. Pôvodná testová odpoveď zostáva zatiaľ nezmenená."},{"n":198,"k":"viro","q":"Covid nezpůsobuje","a":"VHE","e":"V starších vypracovaniach sú koronavírusy popísané ako obalené +ssRNA vírusy s helikálnou symetriou a S (spike) glykoproteínom, vrátane SARS. Hepatitída E má iného pôvodcu (HEV). Konkrétne diagnostiku a názvoslovie SARS-CoV-2 tieto poznámky nepokrývajú; pri SARS spomínajú PCR, kultiváciu a ELISA.","s":"8782–8797, 8684"},{"n":199,"k":"diag","q":"Druhá reakce v anaerostatu","a":"vodík + kyslík","e":"Generátor anaerobiózy vytvára vodík a oxid uhličitý. Na paládiovom katalyzátore vodík reaguje s kyslíkom za vzniku vody; kyslík sa tak odstraňuje z atmosféry anaerostatu.","s":"7720–7730"},{"n":200,"k":"gpos","q":"Jaká bakterie se využívá jako probiotikum","a":"Lactobacillus acidophilus","e":"Probiotiká sú živé nepatogénne mikrobiálne kultúry používané na podporu prirodzenej mikroflóry. L. acidophilus je jeden z typických príkladov.","s":"4203, 7401"},{"n":201,"k":"viro","q":"diagnostika hep E","a":"ELISA + PCR","e":"HEV je neobalený +ssRNA vírus šíriaci sa najmä fekálno-orálnou cestou podobne ako HAV. Poznámky uvádzajú diagnostiku dôkazom IgM a real-time PCR.","s":"8684–8694"},{"n":202,"k":"atyp","q":"Která bakterie je acidotezistentni?","a":"Mykobakterie kansasii","e":"Mykobaktérie vrátane M. kansasii majú acidorezistentnú stenu bohatú na voskovité látky. Pri farbení Ziehl–Neelsen odolávajú odfarbeniu kyslým alkoholom; M. kansasii môže spôsobovať chronické pľúcne procesy podobné TBC.","s":"131, 7759–7761, 7901"},{"n":203,"k":"gneg","q":"Co je typicke pro vibrio?","a":"Alkalofilní","e":"Vibriá sú G− zakrivené, pohyblivé, fakultatívne anaeróbne tyčinky s polárnym bičíkom. Znášajú vyššie pH a sú oxidáza pozitívne; to pomáha pri odlíšení od enterobaktérií.","s":"6333–6361"},{"n":204,"k":"gpos","q":"Co je ASLO?","a":"Neutralizacni reakce","e":"ASLO sú protilátky proti streptolyzínu O, antigénnemu hemolyzínu S. pyogenes. Neutralizujú jeho hemolytický účinok; vyšetrenie pomáha preukázať prekonanú streptokokovú infekciu pri neskorých imunologických následkoch, napr. reumatickej horúčke, nie bežnú akútnu angínu.","s":"6980–6996"},{"n":205,"k":"gpos","q":"Co neni v ASLO?","a":"Amboreceptor","e":"ASLO je neutralizačná reakcia: protilátky proti streptolyzínu O inhibujú jeho hemolytický účinok. Poznámky popisujú tento princíp, nie presné zloženie činidiel v teste.","s":"6980, 6994"},{"n":206,"k":"viro","q":"Ockuje se nekde proti pravym nestovicim?","a":"nie nikde","e":"Variola virus patrí medzi Orthopoxvirus (Poxviridae). Pravé kiahne boli celosvetovo eradikované očkovaním vakcíniou; rutinné očkovanie proti nim sa preto ukončilo.","s":"9875–9892","d":"Pôvodná testová odpoveď ponechaná podľa rozhodnutia používateľa."},{"n":207,"k":"myko","q":"Kde se vyskytuji kokcidie?","a":"suche oblasti ameriky","e":"Coccidioides immitis je dimorfná huba typická pre teplé západné a juhozápadné oblasti USA. Ide o pôvodcu kokcidioidomykózy, nie o prvok kokcídiu (napr. Toxoplasma).","s":"10208–10218"},{"n":208,"k":"atb","q":"Jake ATB je nevhodne na G+?","a":"kolistin","e":"Kolistín a aztreonam pôsobia predovšetkým proti G− baktériám; metronidazol najmä na anaeróby. Aminoglykozidy sa pri niektorých G+ infekciách využívajú synergicky v kombinácii, takže celý zoznam pri otázke 405 nemožno chápať absolútne.","s":"2366–2370, 2400–2412"},{"n":209,"k":"para","q":"Kdo je puvodcem kala azar?","a":"leishmania","e":"Leishmanie sú intracelulárne bičíkovce prenášané flebotómami (Phlebotomus). Kožné formy vytvárajú ulcerácie; viscerálnu leishmaniózu kala-azar spôsobuje najmä komplex L. donovani, prejavuje sa horúčkou a hepatosplenomegáliou.","s":"10603–10625, 10645–10664"},{"n":210,"k":"viro","q":"Proti cemu se očkuje v čr?","a":"spalničky","e":"Vírus osýpok patrí do rodu Morbillivirus a čeľade Paramyxoviridae, je obalený −ssRNA vírus. Je mimoriadne nákazlivý, šíri sa dýchacími cestami a očkuje sa živou atenuovanou MMR vakcínou.","s":"9281–9287"},{"n":211,"k":"gneg","q":"jaky je pseudomonada patogen?","a":"oportunni","e":"Pseudomonas, Burkholderia, Stenotrophomonas a Acinetobacter sú G− nefermentujúce mikróby, často oportunistické a nozokomiálne. P. aeruginosa je OXI+, má zelený pigment a typickú vôňu jazmínu; vyvoláva aj infekcie popálenín. Serratia je naopak enterobaktéria.","s":"6016–6042, 6068–6082, 6594"},{"n":212,"k":"atb","q":"co udela bakteriostaticke atb?","a":"zastavi rust mikroba","e":"Baktericídne ATB mikroorganizmus usmrcujú, bakteriostatické inhibujú jeho množenie. Makrolidy typicky inhibujú proteosyntézu na 50S ribozomálnej podjednotke.","s":"2348–2370"},{"n":213,"k":"gpos","q":"co neplatí pro listerie?","a":"jsou katalasa negativni","e":"L. monocytogenes je G+ fakultatívne intracelulárna tyčinka, kataláza pozitívna (Erysipelothrix negatívna). Znáša chlad a soľ, prenáša sa potravou a u novorodencov či imunokompromitovaných spôsobuje závažné infekcie.","s":"7252–7270"},{"n":214,"k":"gpos","q":"Ktery patogen zpusobuje erysipel (ruzi)","a":"S . pyogenes","e":"S. pyogenes (Lancefield A) je beta-hemolytický G+ kok v retiazkach. Spôsobuje angínu, spálu pri produkcii pyrogénnych exotoxínov, erysipel a ďalšie kožné infekcie; S. agalactiae (B) je tiež typicky beta-hemolytický.","s":"6974–6994, 7041–7045"},{"n":215,"k":"viro","q":"Jak se daji kultivovat viry","a":"na agaru se žloutkem, na živých kultúrach, zvierati, embryu","e":"Vírusy sa rozmnožujú iba v živých bunkách. Poznámky uvádzajú bunkové kultúry či kuracie embryá. Pozor: samotný žĺtkový agar bez živých buniek na množenie vírusov nestačí.","s":"1703–1707, 9590, 9890–9892","r":"Test uvádza aj žĺtkový agar. Vypracovania uvádzajú množenie vírusov iba v živých bunkách, napríklad bunkových kultúrach a kuracích embryách; samotný agar bez buniek nezodpovedá tomuto princípu. Pôvodná testová odpoveď zostáva zatiaľ nezmenená."},{"n":216,"k":"atyp","q":"Co plati o primem prukazu syfilis","a":"dela se PCR","e":"Pri syfilise sa využíva najmä nepriamy sérologický dôkaz. Priamy dôkaz z exsudátu tvrdého vredu je podľa vypracovaní možný mikroskopiou v zástine, imunofluorescenciou alebo PCR; kultivácia na bežných médiách nie je možná.","s":"8262–8268, 8303"},{"n":217,"k":"para","q":"Nespravne tvrzeni o entamoeba histolitica","a":"zpusobuje infekce kontaktnich cocek","e":"Entamoeba histolytica spôsobuje amébovú dyzentériu – jej invazívna forma magna narúša sliznicu hrubého čreva a môže vyvolať aj pečeňový absces. Keratitída nositeľov kontaktných šošoviek súvisí s rodom Acanthamoeba.","s":"10689–10711, 10741–10743"},{"n":218,"k":"diag","q":"Na co muzeme pouzit peroxid vodiku","a":"na katalazovou reakci","e":"Peroxid vodíka je oxidačné dezinficiens; kataláza ho rozkladá na vodu a kyslík, čo sa pri pozitívnom katalázovom teste prejaví bublinkami kyslíka.","s":"2266–2274, 6855–6863"},{"n":219,"k":"viro","q":"Ktery z uvedenych viru je DNA virus","a":"virus hepatitidy B","e":"HBV je obalený vírus s čiastočne dvojvláknovou DNA, replikuje sa cez RNA medzistupeň pomocou reverznej transkriptázy. Prenáša sa krvou, pohlavne a perinatálne; HBsAg je povrchový (austrálsky) antigén a marker infekcie. Inkubácia trvá rádovo mesiace.","s":"9803–9831"},{"n":220,"k":"para","q":"Jaky tvar ma dospelec ascaris lumbricoides","a":"jako zizala","e":"Ascaris lumbricoides je hlística parazitujúca v tenkom čreve človeka. Dospelé červy majú podlhovasté žltkasté telo; vajíčka odchádzajú stolicou a larvy migrujú cez pečeň a pľúca.","s":"11030–11050"},{"n":221,"k":"atyp","q":"čím se přenáší lymská borelióza","a":"členovci","e":"Lymskú boreliózu prenášajú kliešte. Typické prejavy zahŕňajú erythema migrans, neurologické, kĺbové a srdcové komplikácie, nie primárne respiračné problémy. Na nepriamy dôkaz protilátok zo séra sa používa ELISA a potvrdzujúci imunoblot; pri vybraných vzorkách je možný priamy dôkaz.","s":"8199–8221"},{"n":222,"k":"atyp","q":"Ktorý druh rickettsie spôsobuje horúčku Skalnatých hôr a prenášajú ho kliešte?","a":"Rickettsia rickettsii","e":"R. rickettsii je pôvodca horúčky Skalnatých hôr prenášaný kliešťami rodu Dermacentor.","s":"8052","d":"Prijaté vysvetlenie z vypracovaní. Pôvodná otázka mala opačnú polaritu (pýtala sa, ktorého mikroorganizmu kliešte neprenášajú); preto je otázka preformulovaná na konkrétny prenášaný druh."},{"n":223,"k":"diag","q":"Co se barví dle Burriho","a":"bakteriální pouzdro","e":"Pri Burriho metóde sa farbí bakteriálna bunka a pozadie tušou, puzdro zostáva nefarbené ako svetlý lem okolo bunky.","s":"5918"},{"n":224,"k":"gpos","q":"Jaký stafylokok patří mezi koaguláza pozitivní","a":"S. aureus","e":"S. aureus je koaguláza pozitívny, ostatné bežné stafylokoky, napr. S. epidermidis, sú koaguláza negatívne. Rozlišuje ich koagulázový test.","s":"6909, 6963"},{"n":225,"k":"gpos","q":"Jakým testem rozlišíme koaguláza pozitivní a negativní stafylokoky","a":"Koagulázovým testom.","e":"Koagulázový test je hlavný rozlišovací test. Dôkaz hyaluronidázy môže byť ďalším doplnkovým znakom pri identifikácii S. aureus, nie je však priamym dôkazom koagulázy.","s":"6909, 6963","d":"Prijatá odpoveď z vypracovaní."},{"n":226,"k":"gpos","q":"Napsat původce tetanu","a":"Clostridium tetani.","e":"C. tetani je pôvodcom tetanu. Tetanový neurotoxín narúša inhibičný nervový prenos a vyvoláva spastické kŕče.","s":"225, 7565–7577, 1138","d":"Prijatá odpoveď z vypracovaní; opravené chybné opakovanie otázky v odpovedi."},{"n":227,"k":"gneg","q":"Co nevyroste na Endově půdě","a":"S. aureus","e":"Endova pôda je selektívno-diagnostická pôda na G− črevné tyčinky a rozlíšenie fermentácie laktózy; G+ stafylokoky sú potlačené.","s":"568–580, 6428"},{"n":228,"k":"gpos","q":"Jak se upravuje VL bujon","a":"parafín","e":"VL bujón je tekuté médium na anaeróbnu kultiváciu a pomnoženie; podľa poznámok sa prístupu kyslíka bráni mechanicky vrstvou parafínu. Ďalšie anaeróbne pôdy: tioglykolát, Schaedler, Wilkins-Chalgren.","s":"592, 7720–7726"},{"n":229,"k":"viro","q":"Který z virů nepatří do čeledi paramyxoviridae","a":"virus zarděnek","e":"Vírus ružienky (Rubivirus) nepatrí do Paramyxoviridae; vypracovania z roku 2020 ho zaraďujú do Togaviridae (historické zaradenie). Morbillivirus je naopak paramyxovírus.","s":"8840, 9281"},{"n":230,"k":"atyp","q":"Jaké sérotypy Chlamydia trachomatis způsobují nejčastěji infekce v ČR","a":"D-K","e":"C. trachomatis: sérotypy A–C vyvolávajú trachóm, D–K urogenitálne infekcie a konjunktivitídu, L1–L3 lymfogranuloma venereum. Psitakózu (ornitózu) spôsobuje C. psittaci, ktorá sa prenáša z vtákov.","s":"7971–8008"},{"n":231,"k":"atb","q":"Jaká zkratka není spojena se sepsí","a":"ESBL","e":"ESBL označuje betalaktamázu s rozšíreným spektrom, čiže mechanizmus antibiotickej rezistencie, nie syndróm sepsy. Sepsu môže vyvolať aj baktéria produkujúca ESBL.","s":"2609–2617, 4260–4262"},{"n":232,"k":"viro","q":"Jak se nejčastěji přenáší hepatitida C ?","a":"napíchnutí na jehlu","e":"HCV sa prenáša hlavne krvou, najmä kontaminovanými ihlami. Sexuálny a vertikálny prenos sú možné, ale menej efektívne. Diagnostika zahŕňa anti-HCV protilátky a priamy dôkaz RNA PCR.","s":"8944–8948, 5364"},{"n":233,"k":"myko","q":"Co je to alfatoxin ?","a":"mykotoxín karcinogénny","e":"Aflatoxín je hepatotoxický a hepatokarcinogénny mykotoxín produkovaný najmä Aspergillus flavus a A. parasiticus; môže kontaminovať olejnaté potraviny a orechy.","s":"10029, 10330"},{"n":234,"k":"myko","q":"Čo je to aflatoxín ?","a":"Hepatotoxický a hepatokarcinogénny mykotoxín produkovaný najmä Aspergillus flavus a Aspergillus parasiticus.","e":"Aflatoxín je mykotoxín produkovaný plesňami rodu Aspergillus, nie klostrídiami. Má hepatotoxické a hepatokarcinogénne účinky.","s":"10029, 10330","d":"Prijatá odpoveď z vypracovaní."},{"n":235,"k":"atyp","q":"Co nepatří mezi antituberkulotika první řady","a":"doxycyklin","e":"Medzi klasické antituberkulotiká prvej línie patria izoniazid, rifampicín, pyrazínamid, etambutol (v poznámkach uvedený aj streptomycín). Doxycyklín medzi ne nepatrí.","s":"7834"},{"n":236,"k":"obecna","q":"Na co jsou IgE","a":"na parazity","e":"IgE sa viaže na mastocyty a bazofily; jeho význam je okrem alergie aj v obrane proti parazitom, najmä helmintom.","s":"1477–1500"},{"n":237,"k":"myko","q":"Co sposobuju epidermophyton, trichophyton","a":"dermatomykozy","e":"Dermatofyty sú keratinofilné vláknité huby postihujúce kožu, vlasy a nechty (tinea). Epidermophyton napáda kožu/nechty, Microsporum aj vlasy, Trichophyton rôzne keratinizované tkanivá.","s":"10414–10436"},{"n":238,"k":"atb","q":"Příklad sterilizace","a":"autoklavovani","e":"Sterilizácia zničí všetky mikroorganizmy; autoklávovanie využíva nasýtenú paru pod tlakom pri 121–134 °C. Je vhodné aj pre sklo a porcelán.","s":"2204–2214"},{"n":239,"k":"atyp","q":"Co nepatri medzi spirochety","a":"ehrlichia","e":"Ehrlichie patria medzi intracelulárne baktérie infikujúce krvné bunky, nie medzi špirálovité spirochéty (Borrelia, Treponema, Leptospira).","s":"8097–8110, 8197"},{"n":240,"k":"gneg","q":"Pri akej infekcii by sme ocakavali Ps aeruginosa","a":"infekcie popalenin","e":"Pseudomonas, Burkholderia, Stenotrophomonas a Acinetobacter sú G− nefermentujúce mikróby, často oportunistické a nozokomiálne. P. aeruginosa je OXI+, má zelený pigment a typickú vôňu jazmínu; vyvoláva aj infekcie popálenín. Serratia je naopak enterobaktéria.","s":"6016–6042, 6068–6082, 6594"},{"n":241,"k":"viro","q":"Reinfekcie VZV napisat","a":"herpes zoster","e":"Primárna infekcia VZV spôsobuje ovčie kiahne, vírus potom perzistuje v senzorických gangliách. Reaktivácia je herpes zoster (pásový opar), spravidla jednostranne v dermatóme; nejde o novú exogénnu infekciu.","s":"9637–9643"},{"n":242,"k":"viro","q":"Treba pozitívnu ELISA pri HIV konfirmovať ?","a":"áno","e":"Retrovírusy majú obal a +ssRNA genóm, reverzná transkriptáza vytvára DNA, ktorá sa integruje do hostiteľského genómu. HIV = human immunodeficiency virus. Vypracovania popisujú skríning antigénu/protilátok a následné potvrdenie reaktívneho výsledku ďalším testom.","s":"8972–8984, 9012"},{"n":243,"k":"atyp","q":"Prenos Leptospira","a":"hlodavce","e":"Rezervoárom leptospír sú hlodavce, ktoré ich vylučujú močom. Človek sa môže nakaziť kontaminovanou vodou, napr. pri kontakte so sliznicou a poškodenou kožou.","s":"8381–8397"},{"n":244,"k":"para","q":"Xenopsyla je prenášač","a":"moru","e":"Yersinia pestis spôsobuje mor. Prenos dýmějovej formy súvisí s hlodavcami a blchou morovou Xenopsylla cheopis.","s":"6490–6504, 11637"},{"n":245,"k":"viro","q":"Vírus podobný Covid-19","a":"SARS","e":"V starších vypracovaniach sú koronavírusy popísané ako obalené +ssRNA vírusy s helikálnou symetriou a S (spike) glykoproteínom, vrátane SARS. Hepatitída E má iného pôvodcu (HEV). Konkrétne diagnostiku a názvoslovie SARS-CoV-2 tieto poznámky nepokrývajú; pri SARS spomínajú PCR, kultiváciu a ELISA.","s":"8782–8797, 8684"},{"n":246,"k":"obecna","q":"Choroby prenášané zo zvierat na ľudí","a":"zoonózy","e":"Antroponózy sa šíria medzi ľuďmi; antropozoonózy, ako brucelóza alebo antrax, sú nákazy prenášané zo zvierat na človeka.","s":"801–850, 6184"},{"n":247,"k":"obecna","q":"Čím fixujeme gramovo farbenie","a":"plameňom","e":"Gramovo farbenie sa vykonáva na fixovanom preparáte; po fixácii nasleduje kryštálová violeť a ďalšie farbiace kroky. Poznámky bližšie neurčujú spôsob fixácie.","s":"119"},{"n":248,"k":"viro","q":"Pôvodca herpes labialis","a":"herpes simplex 1","e":"HSV-1 (Human herpesvirus 1) typicky spôsobuje herpes labialis; po primárnej infekcii zostáva latentný v gangliách trigeminu a môže sa reaktivovať. HSV-2 sa typickejšie spája s genitálnym herpesom.","s":"9590, 9623"},{"n":249,"k":"gpos","q":"Aké atb na streptokokove infekcie","a":"penicilín","e":"Penicilíny účinkujú predovšetkým na citlivé G+ baktérie; S. pyogenes je klasickým príkladom streptokoka citlivého na penicilín.","s":"2400, 6980–7020"},{"n":250,"k":"gneg","q":"Čo môžeme chytiť z vody","a":"Aeromonas","e":"Aeromonas je vodná G− oxidáza pozitívna tyčinka; môže sa uplatniť pri črevných aj ranových infekciách po kontakte s kontaminovanou vodou.","s":"6682–6690"},{"n":251,"k":"diag","q":"Čo meníme na mikroskope keď ideme zo 100x na 10x","a":"objektiv"},{"n":252,"k":"atyp","q":"Na čo nepoužívame difuzny diskový test","a":"mykobaktérie","e":"Mykobaktérie nerastú na bežnom Muellerovom-Hintonovom agare. Vypracovania opisujú zvláštne pôdy na testovanie citlivosti s pridanými antituberkulotikami a ich pomalý rast.","s":"7757, 7819"},{"n":253,"k":"gpos","q":"Nemoc omladlic","a":"S. pyogenes","e":"S. pyogenes (Lancefield A) je beta-hemolytický G+ kok v retiazkach. Spôsobuje angínu, spálu pri produkcii pyrogénnych exotoxínov, erysipel a ďalšie kožné infekcie; S. agalactiae (B) je tiež typicky beta-hemolytický.","s":"6974–6994, 7041–7045"},{"n":254,"k":"atyp","q":"Čo neni pravda o Rikettsiach","a":"kultivujeme ich na pôde","e":"Rickettsie sú obligátne intracelulárne G− baktérie. Kultivujú sa v bunkových kultúrach alebo kuracích embryách, nie na bežnej agarovej pôde.","s":"8034–8038"},{"n":255,"k":"viro","q":"Čo spôsobujú priony ?","a":"chronické neurodegenetativne choroby","e":"Prionózy sú chronické spongiformné encefalopatie CNS (napr. Creutzfeldtova–Jakobova choroba). Infekčná patologická forma PrP má zmenenú konformáciu oproti bežnému membránovému PrP a podporuje jej ďalšiu premenu; nejde o mikroorganizmus s vlastnou nukleovou kyselinou.","s":"9921–9929"},{"n":256,"k":"gpos","q":"Čo zisťujeme pomocou ASLO ?","a":"pozdné následky","e":"ASLO sú protilátky proti streptolyzínu O, antigénnemu hemolyzínu S. pyogenes. Neutralizujú jeho hemolytický účinok; vyšetrenie pomáha preukázať prekonanú streptokokovú infekciu pri neskorých imunologických následkoch, napr. reumatickej horúčke, nie bežnú akútnu angínu.","s":"6980–6996"},{"n":257,"k":"obecna","q":"Difuzny diskovy test konáme na","a":"MH agare","e":"Na skúšky citlivosti sa používa Muellerov-Hintonov agar; anaeróby vyžadujú osobitné kultivačné podmienky a súvisiacou pôdou je Wilkinsov-Chalgrenov agar (WCHA).","s":"592–594, 2721–2729"},{"n":258,"k":"gpos","q":"Vyberte nesporulující bakterie","a":"mykobaktérie","e":"Endospóry umožňujú prežitie nepriaznivých podmienok. Typickými G+ sporulujúcimi tyčinkami sú aeróbne bacily rodu Bacillus a anaeróbne klostrídie. Mykobaktérie endospóry netvoria.","s":"219–225, 7323–7327, 7557–7560"},{"n":259,"k":"myko","q":"Pravdivé tvrzení o zygomycetách","a":"tvoří neseptované hyfy","e":"Zygomycéty sú vláknité mikromycéty tvoriace mohutné vzdušné mycélium. Poznámky opisujú ich rhinocerebrálne, pľúcne a systémové ochorenia; údaj o neprítomnosti sept priamo nerozvádzajú.","s":"10396–10407"},{"n":260,"k":"obecna","q":"Tvorba kyselin, aldehydů a alkoholů u bakterií je příkladem","a":"fermentácie","e":"Fermentácia vytvára neúplne oxidované produkty (organické kyseliny a alkoholy). Aeróbna respirácia využíva kyslík ako koncový akceptor elektrónov a môže viesť k úplnej oxidácii na CO₂ a vodu. Pseudomonády sú nefermentujúce.","s":"287–295, 6007–6016"},{"n":261,"k":"para","q":"Průkaz toxoplasma gondii","a":"KFR a ELISA","e":"Toxoplazmóza sa diagnostikuje predovšetkým nepriamym dôkazom špecifických protilátok; KFR stanovuje celkové imunoglobulíny, ELISA umožňuje rozlíšiť ich triedy a pomáha odhadnúť štádium infekcie.","s":"10868–10890"},{"n":262,"k":"gneg","q":"ktorý z patogenov spôsobuje Bangovu nemoc ?","a":"Brucella","e":"Brucella je aeróbny G− kokobacil, pôvodca brucelózy (Bangovej choroby). Ide o zoonózu spojenú s kontaktom so zvieratami alebo nepasterizovanými mliečnymi produktmi.","s":"6176–6184"},{"n":263,"k":"diag","q":"na detekci čeho je založený MALDI-TOF ?","a":"proteinov","e":"Vypracovania uvádzajú MALDI-TOF ako jednu z moderných identifikačných metód pri koaguláza-negatívnych stafylokokoch (popri kultivácii a biochemických testoch). Analytický princíp proteínového profilu tu podrobne nepopisujú.","s":"6963"},{"n":264,"k":"gneg","q":"Čo patrí medzi typické STD ?","a":"mäkký vred","e":"Mäkký vred (ulcus molle, chancroid) je bolestivá sexuálne prenosná ulcerácia spôsobená Haemophilus ducreyi. Odlišuje sa od tvrdého vredu pri syfilise.","s":"6657, 5288–5300"},{"n":265,"k":"obecna","q":"Napisat ako nazveme toxíny ktoré sú vylučované baktériou","a":"exotoxíny","e":"Exotoxíny sú toxické bielkoviny vylučované baktériou; endotoxín je LPS vonkajšej membrány G− baktérií. O-antigén je jeho polysacharidová antigénna časť, lipid A je toxická časť.","s":"159, 1119"},{"n":266,"k":"gpos","q":"bunky môžu za nepriaznivých podmienok tvoriť štádia/útvary","a":"(endo)spory","e":"Endospóry umožňujú prežitie nepriaznivých podmienok. Typickými G+ sporulujúcimi tyčinkami sú aeróbne bacily rodu Bacillus a anaeróbne klostrídie. Mykobaktérie endospóry netvoria.","s":"219–225, 7323–7327, 7557–7560"},{"n":267,"k":"viro","q":"napsat do jaké čeledi patří virus klíšťové encefalitidy","a":"Flaviviry","e":"Flavivírusy sú obalené +ssRNA vírusy s ikosaedrálnou symetriou. Patria medzi ne vírus žltej zimnice, dengue aj kliešťovej encefalitídy; komáre Aedes prenášajú žltú zimnicu a dengue, komáre Anopheles maláriu, nie kliešťovú encefalitídu.","s":"8851–8861, 8875–8886, 11657"},{"n":268,"k":"obecna","q":"co je O-antigen ?","a":"polysacharid v bakteriální stěně","e":"Exotoxíny sú toxické bielkoviny vylučované baktériou; endotoxín je LPS vonkajšej membrány G− baktérií. O-antigén je jeho polysacharidová antigénna časť, lipid A je toxická časť.","s":"159, 1119"},{"n":269,"k":"para","q":"co nelze vyšetřit z krevního nátěru","a":"giardia intestinalis","e":"Giardia intestinalis (lamblia) je prvok, nie baktéria. Trofozoit sa prisáva ventrálnym diskom k sliznici tenkého čreva a vyvoláva malabsorpciu. Diagnostikuje sa mikroskopiou cyst/trofozoitov alebo dôkazom antigénu v stolici, nie krvným náterom či bakteriálnym diskovým testom.","s":"10773–10783"},{"n":270,"k":"para","q":"Ascaris lumbricoides","a":"hlístice","e":"Ascaris lumbricoides je hlística parazitujúca v tenkom čreve človeka. Dospelé červy majú podlhovasté žltkasté telo; vajíčka odchádzajú stolicou a larvy migrujú cez pečeň a pľúca.","s":"11030–11050"},{"n":271,"k":"gpos","q":"vybrat anaeroba","a":"Peptostreptococcus","e":"Striktné anaeróby rastú len bez kyslíka, typickými príkladmi sú mnohé klostrídie a gramnegatívne anaeróbne tyčinky. Fakultatívne anaeróby, napríklad enterobaktérie, môžu existovať s kyslíkom aj bez neho.","s":"301–313, 8422–8475"},{"n":272,"k":"atb","q":"vybrat betalaktamové atb","a":"aztreonam","e":"Penicilíny (piperacilín), cefalosporíny, monobaktámy (aztreonam) a karbapenémy patria medzi betalaktámy – inhibujú syntézu bakteriálnej steny; nie sú antimykotikami.","s":"2356, 2951–2957, 3030–3050"},{"n":273,"k":"viro","q":"co nepatří mezi herpesviry","a":"papilomaviry","e":"HPV patrí do čeľade Papillomaviridae (nie Herpesviridae). Infikuje dlaždicový epitel; vysokorizikové typy HPV-16 a HPV-18 sú spojené s karcinómom krčka maternice. Očkovanie cieli na prevenciu nádorových lézií.","s":"9443–9470, 1774–1780"},{"n":274,"k":"gneg","q":"Moraxella catarrhalis je","a":"G-kok až krátka tyčinka","e":"Moraxella catarrhalis je G− kok podobný neisseriám, súčasť flóry faryngu. Môže spôsobiť sinusitídu, otitis media aj infekcie dolných dýchacích ciest.","s":"6811–6819"},{"n":275,"k":"gpos","q":"který streptokok má beta hemolýzu ?","a":"Streptococcus pyogenes (skupina A) alebo streptococcus agalactiae (skupina B)","e":"S. pyogenes (Lancefield A) je beta-hemolytický G+ kok v retiazkach. Spôsobuje angínu, spálu pri produkcii pyrogénnych exotoxínov, erysipel a ďalšie kožné infekcie; S. agalactiae (B) je tiež typicky beta-hemolytický.","s":"6974–6994, 7041–7045"},{"n":276,"k":"atb","q":"ako sa volaju lieky na bakterie","a":"antibiotiká","e":"Antimikrobiálne látky zahŕňajú antibiotiká s baktericídnym či bakteriostatickým účinkom; môžu zasahovať napr. bakteriálnu stenu alebo proteosyntézu.","s":"2348–2356"},{"n":277,"k":"gpos","q":"antrax se šíří hlavně","a":"Najmä kontaktom s chorými alebo uhynutými zvieratami a kontaminovanými živočíšnymi produktmi.","e":"Vypracovania zdôrazňujú kontakt s infikovaným zvieraťom; najčastejšou uvedenou klinickou formou je kožný antrax.","s":"7333–7358","d":"Prijatá odpoveď z vypracovaní."},{"n":278,"k":"viro","q":"Puvodce pravych nestovic","a":"orthopoxvirus","e":"Variola virus patrí medzi Orthopoxvirus (Poxviridae). Pravé kiahne boli celosvetovo eradikované očkovaním vakcíniou; rutinné očkovanie proti nim sa preto ukončilo. Pozor: „nikde“ neznamená, že očkovanie proti nim nemôže existovať pri špeciálnych indikáciách.","s":"9875–9892"},{"n":279,"k":"gneg","q":"petechie a náhlé mozkové příznaky","a":"n. meningitidis","e":"N. meningitidis je G− diplokok, pôvodca invazívnej meningokokovej sepsy a meningitídy. Typické sú meningeálne prejavy a hemoragické petechie pri fulminantnom priebehu.","s":"6763–6784"},{"n":280,"k":"obecna","q":"pH pochvy","a":"kyselé","e":"Vaginálnu mikroflóru tvoria najmä laktobacily; v ústnej dutine sú normálne najmä nepatogénne streptokoky, neisserie, hemofily a anaeróby.","s":"1685–1695"},{"n":281,"k":"viro","q":"Šestá dětská nemoc","a":"herpesvirus","e":"Šiesta detská choroba (exanthema subitum, roseola infantum) je spôsobená najmä HHV-6B, rodom Roseolovirus v podčeľadi Betaherpesvirinae, u časti pacientov aj HHV-7. Typická je horúčka a následná vyrážka.","s":"9673, 9700–9717"},{"n":282,"k":"viro","q":"Rod Roseolovirus","a":"virus exanthema subitum (HHV-6)","e":"Šiesta detská choroba (exanthema subitum, roseola infantum) je spôsobená najmä HHV-6B, rodom Roseolovirus v podčeľadi Betaherpesvirinae, u časti pacientov aj HHV-7. Typická je horúčka a následná vyrážka.","s":"9673, 9700–9717"},{"n":283,"k":"gneg","q":"na co je enterotest16","a":"rozlišení enterobakterií","e":"Biochemické rozlíšenie enterobaktérií využíva rôzne metabolické vlastnosti, napríklad štiepenie substrátov a enzymatické reakcie. Poznámky popisujú princíp biochemickej identifikácie, konkrétny názov ENTEROtest16 sa v nich nepodarilo nájsť.","s":"575–584, 6582–6596"},{"n":284,"k":"obecna","q":"na co slouží bičík","a":"pohyb","e":"Bičík je pohybový útvar tvorený flagelínom; môže byť umiestnený na jednom póle, oboch póloch alebo po celom povrchu bunky.","s":"180–186"},{"n":285,"k":"gneg","q":"původce moru","a":"yersinia pestis","e":"Yersinia pestis spôsobuje mor. Prenos dýmějovej formy súvisí s hlodavcami a blchou morovou Xenopsylla cheopis.","s":"6490–6504, 11637"},{"n":286,"k":"gpos","q":"původce antraxu","a":"b. anthracis","e":"B. anthracis je G+ sporulujúci nepohyblivý bacil s puzdrom a toxínmi, pôvodca antraxu. Prenáša sa najmä z infikovaných zvierat a ich produktov; podľa vstupnej brány vznikajú rôzne klinické formy. Bacily sú kultivačne nenáročné.","s":"7327–7358"},{"n":287,"k":"gpos","q":"botolotoxin je","a":"neurotoxín","e":"Botulotoxín je neurotoxín, ktorý blokuje uvoľňovanie acetylcholínu na nervovosvalovej platničke; vzniká chabá paralýza, na rozdiel od spastických kŕčov pri tetane.","s":"7557–7563"},{"n":288,"k":"gpos","q":"původce pneumonií môže byť","a":"Streptococcus pneumoniae","e":"Pneumokok je G+ lancetovitý diplokok s alfa-hemolýzou. Jeho polysacharidové puzdro bráni fagocytóze; spôsobuje pneumónie, otitídy a sinusitídy. Na odlíšenie od viridujúcich ústnych streptokokov je citlivý na optochín.","s":"7071–7086"},{"n":289,"k":"obecna","q":"hlavní antigen stěny G- bakterií","a":"endotoxin","e":"Exotoxíny sú toxické bielkoviny vylučované baktériou; endotoxín je LPS vonkajšej membrány G− baktérií. O-antigén je jeho polysacharidová antigénna časť, lipid A je toxická časť.","s":"159, 1119"},{"n":290,"k":"viro","q":"jaký virus způsobuje dětskou obrnu","a":"poliovirus","e":"Poliovírus patrí medzi neobalené +ssRNA enterovírusy čeľade Picornaviridae. Prenáša sa fekálno-orálne, množí sa v GIT a pri neuroinvázii môže poškodiť motorické neuróny, čo vedie k chabej obrne.","s":"8642–8658"},{"n":291,"k":"gpos","q":"co způsobuje pseudomem. enterokolitidu","a":"Cl. Difficile","e":"C. difficile (dnes aj Clostridioides difficile) sa môže premnožiť po narušení črevnej flóry antibiotikami. Toxíny A/B spôsobujú poškodenie črevnej sliznice, hnačku až pseudomembranóznu kolitídu. V stolici sa vyšetrujú toxíny a antigény.","s":"7583–7607"},{"n":292,"k":"gneg","q":"typický projev břišního tyfu","a":"horečka","e":"Brušný týfus spôsobený S. Typhi je systémová nákaza s bakteriemickou vysokou horúčkou; črevné príznaky môžu byť menej výrazné. Žlčník môže byť rezervoárom pri chronickom nosičstve.","s":"6414–6416"},{"n":293,"k":"gpos","q":"na které půdě neroste streptokok","a":"NaCl 10%","e":"Vysoká koncentrácia NaCl selektuje halotolerantné baktérie, napríklad stafylokoky. Vypracovania priamo uvádzajú, že streptokoky na pôde s 10 % NaCl nerastú.","s":"510, 568, 7013, 6909"},{"n":294,"k":"gpos","q":"proti které nemoci se očkuje z anaerobních mikrobu","a":"tetanus","e":"Toxoid je inaktivovaný toxín, ktorý si zachováva antigénnosť. Proti záškrtu a tetanu je očkovanie zamerané na tvorbu neutralizačných protilátok proti toxínom, nie priamo proti baktérii.","s":"4026–4074, 7437, 7557–7580"},{"n":295,"k":"atb","q":"co, nepatří mezi dezinfekce","a":"chinolóny","e":"Chinolóny sú antibakteriálne liečivá; dezinfekčné prípravky sa zaraďujú podľa chemického účinku (napr. peroxidy či halogénové prípravky).","s":"2262–2278, 2402"},{"n":296,"k":"myko","q":"co je to amfotericin B","a":"silné polyénové antimykotikum (protiplesňové antibiotikum) používané na liečbu ťažkých, život ohrozujúcich systémových mykóz","e":"Amfotericín B je polyénové antimykotikum pôsobiace na steroly membrány húb. V poznámkach sa uvádza pri závažných systémových mykózach; jeho toxicita limituje použitie.","s":"2366, 3775, 10407"},{"n":297,"k":"gpos","q":"Jaký je příznak anaerobních infekcí","a":"pachnoucí hnis","e":"Hnilobný zápach pri anaeróbnej infekcii súvisí s produktmi anaeróbneho rozkladu, napr. kyselinou maslovou, sírovodíkom a merkaptánom.","s":"335, 8422–8475"},{"n":298,"k":"para","q":"na jakého mikroba použijeme Grahamovu metodu","a":"Enterobius","e":"Grahamova metóda je perianálny odtlačok lepiacou páskou na mikroskopický dôkaz vajíčok Enterobius vermicularis (mrľa); vajíčka sa kladú v okolí konečníka, nie primárne do stolice.","s":"11015"},{"n":299,"k":"gpos","q":"kdo tvoří lancentovité diplokoky","a":"St. pneumoniae","e":"Pneumokok je G+ lancetovitý diplokok s alfa-hemolýzou. Jeho polysacharidové puzdro bráni fagocytóze; spôsobuje pneumónie, otitídy a sinusitídy. Na odlíšenie od viridujúcich ústnych streptokokov je citlivý na optochín.","s":"7071–7086"},{"n":300,"k":"gpos","q":"vyberte anaeroba","a":"clostridium perfringens","e":"Striktné anaeróby rastú len bez kyslíka, typickými príkladmi sú mnohé klostrídie a gramnegatívne anaeróbne tyčinky. Fakultatívne anaeróby, napríklad enterobaktérie, môžu existovať s kyslíkom aj bez neho.","s":"301–313, 8422–8475"},{"n":301,"k":"obecna","q":"co to je striktně anaerobní mikrob","a":"neroste při kyslíku","e":"Striktné anaeróby rastú len bez kyslíka, typickými príkladmi sú mnohé klostrídie a gramnegatívne anaeróbne tyčinky. Fakultatívne anaeróby, napríklad enterobaktérie, môžu existovať s kyslíkom aj bez neho.","s":"301–313, 8422–8475"},{"n":302,"k":"atb","q":"nezadouci ucinek persteril","a":"lepta kovy","e":"Persteril je kyselina peroctová, patrí medzi peroxidy, nie halogénové dezinfekcie. Vypracovania upozorňujú na jej agresivitu, nestabilitu a odfarbovanie textílií.","s":"2270–2278"},{"n":303,"k":"diag","q":"zvetseni u imerzniho oleje","a":"1000krat"},{"n":304,"k":"viro","q":"nador delozniho cipku","a":"papilomaviridae","e":"HPV patrí do čeľade Papillomaviridae (nie Herpesviridae). Infikuje dlaždicový epitel; vysokorizikové typy HPV-16 a HPV-18 sú spojené s karcinómom krčka maternice. Očkovanie cieli na prevenciu nádorových lézií.","s":"9443–9470, 1774–1780"},{"n":305,"k":"atb","q":"Co pouzijeme na G+ koky","a":"vankomycín","e":"Vankomycín je glykopeptid účinný najmä na G+ baktérie. Oxacilín je antistafylokokový penicilín vhodný pre citlivé stafylokoky; MRSA charakterizuje rezistencia voči bežným antistafylokokovým betalaktámom.","s":"2400, 2949, 2597"},{"n":306,"k":"atb","q":"Co pouzijeme na stafylokoky","a":"oxacilín, cloxacilín","e":"Vankomycín je glykopeptid účinný najmä na G+ baktérie. Oxacilín je antistafylokokový penicilín vhodný pre citlivé stafylokoky; MRSA charakterizuje rezistencia voči bežným antistafylokokovým betalaktámom.","s":"2400, 2949, 2597"},{"n":307,"k":"myko","q":"cryptococcus","a":"Má výrazné polysacharidové puzdro (v teste označené ako tvrdé puzdro).","e":"Cryptococcus tvorí polysacharidové puzdro chrániace pred fagocytózou. V kultúre má mukózne kolónie, pri mikroskopii je možné vidieť svetlý lem okolo kvasinky.","s":"10051–10053, 10091","d":"Obe pôvodné formulácie prijaté podľa rozhodnutia používateľa a spojené do jednej odpovede."},{"n":308,"k":"atyp","q":"Napsat původce ptačí nemoci ____________ a moru ____________","a":"Chlamydophila psittaci a Yersinia pestis","e":"Psitakózu/ornitózu spôsobuje Chlamydophila (Chlamydia) psittaci, zoonotická infekcia z vtákov. Pôvodcom moru je Yersinia pestis.","s":"8001–8008, 6490"},{"n":309,"k":"atb","q":"Co patří mezi aminoglykosidy","a":"Gentamicin","e":"Gentamicín patrí medzi aminoglykozidy (30S podjednotka); erytromycín je makrolid (50S podjednotka).","s":"2368–2370, 3170–3240"},{"n":310,"k":"atyp","q":"Co budeme hledat u ženy so syfylis","a":"tvrdý vřed","e":"Syfilis (T. pallidum) sa prenáša najmä pohlavne, možný je aj transplacentárny prenos. Primárnym prejavom je obvykle nebolestivý tvrdý vred (ulcus durum). Mäkký bolestivý vred (ulcus molle) je iná choroba, vyvoláva ju H. ducreyi.","s":"8274–8285, 6657"},{"n":311,"k":"para","q":"co nemůže mít scolex tasemnice","a":"panožky","e":"Tasemnice majú skolex s prísavkami (T. solium aj háčiky), strobilu s článkami obsahujúcimi maternicu a vajíčka. T. saginata sa prenáša hovädzím mäsom s cysticerkami, T. solium bravčovým. Vajíčka sa morfologicky typicky nerozlíšia; pomáha vetvenie maternice a skolex. Cysticerkóza človeka vzniká po požití vajíčok T. solium.","s":"11378–11425"},{"n":312,"k":"para","q":"hostitelem Toxoplasma gondii","a":"kočka","e":"Definitívnym hostiteľom T. gondii sú mačkovité šelmy; v nich prebieha pohlavný vývoj a vylučujú oocysty trusom. Človek je medzihostiteľ, v ktorom vznikajú tkanivové cysty.","s":"10870–10880"},{"n":313,"k":"atyp","q":"Dopsat antigen obs. RRR","a":"kardiolipin","e":"RRR je netreponémová reakcia: protilátky reagujú s kardiolipínovým antigénom, ktorý nie je izolovaný z T. pallidum. Výsledok sa prejavuje vyvločkovaním.","s":"8303–8321"},{"n":314,"k":"atb","q":"na co je 121 a 134 st. C","a":"autoklavovani","e":"Sterilizácia zničí všetky mikroorganizmy; autoklávovanie využíva nasýtenú paru pod tlakom pri 121–134 °C. Je vhodné aj pre sklo a porcelán.","s":"2204–2214"},{"n":315,"k":"para","q":"vybrat neinfekcne stadium plasmodia, ktore dokoncuje vyvoj v komarovi:","o":["schizont","gametocyt","trofozoit","merozoit"],"c":[1],"e":"Maláriu prenáša samička komára Anopheles, v ktorom prebieha pohlavný vývoj plazmódií. Gametocyty vznikajú v erytrocytoch a komár ich nasáva zo svojho hostiteľa; infekčným štádiom pre človeka sú sporozoity. P. falciparum môže spôsobiť najzávažnejšiu formu malárie. Ixodes je kliešť.","s":"10907–10923, 10955–10959"},{"n":316,"k":"obecna","q":"bakterie zijuce venku","a":"psychrofily","e":"Psychrofily preferujú nízku teplotu (približne 0–20 °C); väčšina ľudských patogénov má optimum 35–37 °C. Nie všetky vonkajšie baktérie sú psychrofilné.","s":"502, 524"},{"n":317,"k":"gpos","q":"strept.pneumoniae spusobuje","a":"pneumonie a otitis","e":"Pneumokok je G+ lancetovitý diplokok s alfa-hemolýzou. Jeho polysacharidové puzdro bráni fagocytóze; spôsobuje pneumónie, otitídy a sinusitídy. Na odlíšenie od viridujúcich ústnych streptokokov je citlivý na optochín.","s":"7071–7086"},{"n":318,"k":"gpos","q":"Ktora bakteria ma UPLNU beta hemolyzu","a":"Strept. pyogenes","e":"S. pyogenes (Lancefield A) je beta-hemolytický G+ kok v retiazkach. Spôsobuje angínu, spálu pri produkcii pyrogénnych exotoxínov, erysipel a ďalšie kožné infekcie; S. agalactiae (B) je tiež typicky beta-hemolytický.","s":"6974–6994, 7041–7045"},{"n":319,"k":"gpos","q":"odlisenie enterococ. faecalis a faecium","a":"arabinóza","e":"Pri rozlíšení enterokokov E. faecalis a E. faecium sa využíva štiepenie arabinózy: podľa tabuľky vo vypracovaniach je E. faecalis arabinóza negatívny (zelená farba), E. faecium pozitívny (žltá farba).","s":"7176–7183"},{"n":320,"k":"gpos","q":"u ASLO ide o vazbu","a":"antigén-protilátka","e":"ASLO sú protilátky proti streptolyzínu O, antigénnemu hemolyzínu S. pyogenes. Neutralizujú jeho hemolytický účinok; vyšetrenie pomáha preukázať prekonanú streptokokovú infekciu pri neskorých imunologických následkoch, napr. reumatickej horúčke, nie bežnú akútnu angínu.","s":"6980–6996"},{"n":321,"k":"gneg","q":"diagnoza EPEC","a":"sklickova aglutinace","e":"Pri podozrení na patogénny kmeň E. coli v stolici (napr. EPEC u novorodenca) sa v poznámkach uvádza sklíčková antigénna analýza, teda aglutinácia s typovo špecifickým sérom.","s":"6543–6555"},{"n":322,"k":"para","q":"nakazenie Toxoplasmou","a":"z trusu kocek a psu","e":"Pozor: definitívnym hostiteľom vylučujúcim oocysty sú mačkovité šelmy, nie psy. Človek sa môže infikovať oocystami z kontaminovanej pôdy/potravy alebo tkanivovými cystami z nedostatočne upraveného mäsa.","s":"10876–10890","r":"V teste sú uvedené mačky aj psy. Vypracovania uvádzajú ako definitívneho hostiteľa vylučujúceho oocysty mačkovité šelmy; ako ďalšiu cestu nákazy uvádzajú konzumáciu mäsa s tkanivovými cystami. Pôvodná testová odpoveď zostáva zatiaľ nezmenená."},{"n":323,"k":"atyp","q":"medzi treponemove reakce NEpatri","a":"RRR","e":"RRR je netreponémová reakcia: protilátky reagujú s kardiolipínovým antigénom, ktorý nie je izolovaný z T. pallidum. Výsledok sa prejavuje vyvločkovaním.","s":"8303–8321"},{"n":324,"k":"para","q":"najvacsiu cast clanku tasemnice tvori","a":"děloha","e":"Tasemnice majú skolex s prísavkami (T. solium aj háčiky), strobilu s článkami obsahujúcimi maternicu a vajíčka. T. saginata sa prenáša hovädzím mäsom s cysticerkami, T. solium bravčovým. Vajíčka sa morfologicky typicky nerozlíšia; pomáha vetvenie maternice a skolex. Cysticerkóza človeka vzniká po požití vajíčok T. solium.","s":"11378–11425"},{"n":325,"k":"para","q":"skrkavka patri mezi","a":"hlístice","e":"Ascaris lumbricoides je hlística parazitujúca v tenkom čreve človeka. Dospelé červy majú podlhovasté žltkasté telo; vajíčka odchádzajú stolicou a larvy migrujú cez pečeň a pľúca.","s":"11030–11050"},{"n":326,"k":"diag","q":"precipitace","a":"je tam solubilný(koloidný) antigén","e":"Precipitácia je reakcia rozpustného antigénu s protilátkou, pri ktorej vzniká nerozpustný komplex. Príkladom je precipitácia kardiolipínu pri RRR alebo Elekov test vzniku precipitačnej línie pri difterickom toxíne.","s":"8321, 7437"},{"n":327,"k":"myko","q":"co způsobují Aspergily","a":"chronické onemocnění plic","e":"Aspergillus môže vyvolávať alergické, chronické aj invazívne pľúcne ochorenia a infekcie ďalších orgánov. Mikroskopicky tvorí septované hýfy a konídiofory s konídiami.","s":"10316–10334"},{"n":328,"k":"gpos","q":"G+ tyčinka","a":"Corynebacterium","e":"Corynebacterium tvorí G+ nesporulujúce kyjovité tyčinky v palisádach alebo tvare havraních krídel. Toxigénny C. diphtheriae spôsobuje záškrt; rozhodujúca je produkcia difterického toxínu, ktorú možno overiť Elekovým testom.","s":"7433–7437"},{"n":329,"k":"obecna","q":"Mikroby, které můžou žít za i bez přítomnosti kyslíku","a":"fakultatívne anaerobné","e":"Striktné anaeróby rastú len bez kyslíka, typickými príkladmi sú mnohé klostrídie a gramnegatívne anaeróbne tyčinky. Fakultatívne anaeróby, napríklad enterobaktérie, môžu existovať s kyslíkom aj bez neho.","s":"301–313, 8422–8475"},{"n":330,"k":"obecna","q":"Půda s amykacinem je","a":"selektivní pro streptokoky a enterokoky","e":"Selektívna pôda potláča nežiaducu mikroflóru; amikacín patrí k aminoglykozidom, ktoré pôsobia predovšetkým proti G− baktériám.","s":"568, 2402"},{"n":331,"k":"gpos","q":"Faktorem virulence u Str.pneumonie je","a":"pouzdro","e":"Pneumokok je G+ lancetovitý diplokok s alfa-hemolýzou. Jeho polysacharidové puzdro bráni fagocytóze; spôsobuje pneumónie, otitídy a sinusitídy. Na odlíšenie od viridujúcich ústnych streptokokov je citlivý na optochín.","s":"7071–7086"},{"n":332,"k":"gneg","q":"Těžko kultivovatelná bakterie je","a":"H.influenzae","e":"H. influenzae potrebuje faktor X (hemín) aj V (NAD/NADP). Na krvnom agare rastie okolo hemolyzujúcej stafylokokovej čiary (satelitizmus), bacitracín potláča sprievodnú flóru. V čokoládovom agare sú potrebné rastové faktory dostupné bez stafylokoka.","s":"6623–6642"},{"n":333,"k":"gneg","q":"Na které půdě rostou haemofily bez přítomnosti jiné bakterie","a":"čokoládový agar","e":"H. influenzae potrebuje faktor X (hemín) aj V (NAD/NADP). Na krvnom agare rastie okolo hemolyzujúcej stafylokokovej čiary (satelitizmus), bacitracín potláča sprievodnú flóru. V čokoládovom agare sú potrebné rastové faktory dostupné bez stafylokoka.","s":"6623–6642"},{"n":334,"k":"para","q":"Na parazitologii odebíráme","a":"kusovou stolici, netřeba chladit","e":"Na parazitologické vyšetrenie sa používa kusová stolica a mikroskopia vajíčok/cýst po príprave metódou Kato alebo po koncentrácii podľa Fausta. Presné zväčšenie a podmienky uchovávania parazitologickej vzorky tu nie sú uvedené.","s":"4883–4885, 11147–11163"},{"n":335,"k":"obecna","q":"Jsou protilátky IgM, nejsou IgG","a":"akútna infekcia","e":"IgM sa typicky objavujú v primárnej imunitnej odpovedi pred IgG, preto samostatná pozitivita môže znamenať skorú infekciu. Interpretácia závisí od konkrétnej sérológie.","s":"1461–1465"},{"n":336,"k":"obecna","q":"Enterobakterie jsou _______________ _______robne","a":"fakultatívne anaeróbne","e":"Striktné anaeróby rastú len bez kyslíka, typickými príkladmi sú mnohé klostrídie a gramnegatívne anaeróbne tyčinky. Fakultatívne anaeróby, napríklad enterobaktérie, môžu existovať s kyslíkom aj bez neho.","s":"301–313, 8422–8475"},{"n":337,"k":"para","q":"Phlebotomus přenáší, vytváří vředy","a":"Leishmanie","e":"Leishmanie sú intracelulárne bičíkovce prenášané flebotómami (Phlebotomus). Kožné formy vytvárajú ulcerácie; viscerálnu leishmaniózu kala-azar spôsobuje najmä komplex L. donovani, prejavuje sa horúčkou a hepatosplenomegáliou.","s":"10603–10625, 10645–10664"},{"n":338,"k":"gneg","q":"Nemoc špinavých rukou","a":"bacilární úplavice","e":"Shigella je obligátny črevný patogén, spôsobuje bacilárnu dyzentériu s veľmi nízkou infekčnou dávkou. Prenos špinavými rukami je častý.","s":"6450–6465"},{"n":339,"k":"gpos","q":"Dopsat Proti jaké NEMOCI, se u nás očkuje z řad clostridii","a":"Tetanus","e":"Toxoid je inaktivovaný toxín, ktorý si zachováva antigénnosť. Proti záškrtu a tetanu je očkovanie zamerané na tvorbu neutralizačných protilátok proti toxínom, nie priamo proti baktérii.","s":"4026–4074, 7437, 7557–7580"},{"n":340,"k":"viro","q":"Dopsat čo způsobuje Lyssavirus ?","a":"Lyssu = vzteklinu/besnotu (Rabies)","e":"Lyssavirus spôsobuje besnotu (rabies). Má výrazný neurotropizmus; z miesta vstupu preniká retrográdnym axonálnym transportom do CNS. Inkubácia býva variabilná podľa miesta a rozsahu nákazy, poznámky uvádzajú 10 dní až roky.","s":"9326–9357"},{"n":341,"k":"gneg","q":"Významný původce nozokomiálních onemocnění","a":"P.aeruginosa","e":"Pseudomonas, Burkholderia, Stenotrophomonas a Acinetobacter sú G− nefermentujúce mikróby, často oportunistické a nozokomiálne. P. aeruginosa je OXI+, má zelený pigment a typickú vôňu jazmínu; vyvoláva aj infekcie popálenín. Serratia je naopak enterobaktéria.","s":"6016–6042, 6068–6082, 6594"},{"n":342,"k":"myko","q":"Sú kvasinky obligátní patogen?","a":"nie","e":"Candida albicans je oportunistická kvasinka, ktorá môže byť súčasťou normálnej flóry GIT a vagíny. Pri oslabení imunity alebo narušení flóry sa uplatňuje ako patogén; vyznačuje sa tvorbou pseudohýf, blastokonídií a germ tubes.","s":"10141–10163"},{"n":343,"k":"para","q":"Trofozoiti je stadium","a":"prvoka","e":"Trofozoit je aktívne vegetatívne štádium prvoka – napr. pri Giardii adheruje k črevu, pri plazmódiách sa nachádza v erytrocytoch. Cysta je naopak odolnejšia vývojová forma niektorých prvokov.","s":"10743, 10777–10783, 10907"},{"n":344,"k":"diag","q":"Anareobni podminky se nedocíli","a":"s horiacim plameňom","e":"Anaeróbne podmienky sa vytvárajú napríklad anaerostatom, anaeróbnym boxom alebo vrstvou parafínu na VL bujóne. V anaerostate sa kyslík odstraňuje reakciou s vodíkom za katalýzy paládiom; sviečka sama úplnú anaerobiózu nezabezpečí.","s":"7720–7730"},{"n":345,"k":"gpos","q":"Průkaz lecitinázy, kmen na žloutkovém agaru se používá pro","a":"Clostridium perfringens","e":"C. perfringens je najčastejší pôvodca plynatej sneti. Jeho alfa-toxín je lecitináza; na žĺtkovom agare ho možno detegovať pomocou vznikajúceho precipitátu. V poškodenom tkanive vzniká nekróza a plyn.","s":"7656–7671"},{"n":346,"k":"gpos","q":"Vyber kmen, ktory na negativnu katalazovu reakciu","a":"Enterococcus","e":"Kataláza rozkladá peroxid vodíka; pozitívna reakcia sa prejaví uvoľňovaním kyslíka. Stafylokoky sú kataláza pozitívne, enterokoky a streptokoky kataláza negatívne.","s":"6869, 6909, 7013, 7176"},{"n":347,"k":"para","q":"opln povodcu spavej nemoci","a":"Trypanosoma brusei gambiense/rhodediense","e":"Africká spavá choroba je vyvolaná Trypanosoma brucei gambiense alebo T. b. rhodesiense, prenášaná muchou tse-tse (Glossina). Pri postihnutí CNS vzniká meningoencefalitída a poruchy spánku.","s":"10463–10506"},{"n":348,"k":"myko","q":"Ako velke su kvasinky","a":"5 az 10 mikrometrov","e":"Veľkosť kvasiniek závisí od druhu a morfologickej formy. Vypracovania uvádzajú napríklad blastokonídie C. albicans veľké 3–6 µm; všeobecná hodnota 5–10 µm je orientačná.","s":"10145"},{"n":349,"k":"diag","q":"vyber metodu nepriameho prukazu","a":"Western Blotting","e":"Lymskú boreliózu prenášajú kliešte. Typické prejavy zahŕňajú erythema migrans, neurologické, kĺbové a srdcové komplikácie, nie primárne respiračné problémy. Na nepriamy dôkaz protilátok zo séra sa používa ELISA a potvrdzujúci imunoblot; pri vybraných vzorkách je možný priamy dôkaz.","s":"8199–8221"},{"n":350,"k":"viro","q":"Napis nazov choroby, v ktorej sa dokazuje australsky antigen HbsAg","a":"hepatitida B","e":"HBsAg (austrálsky antigén) je povrchový antigén vírusu hepatitídy B; spolu s HBeAg a anti-HBc IgM patrí medzi markery používané v diagnostike HBV. Rekombinantný HBsAg je aj antigénom vakcíny.","s":"9803–9831"},{"n":351,"k":"atyp","q":"Generacna doba M.tuberculosis","a":"18–24 hodín.","e":"Vypracovania uvádzajú generačnú dobu M. tuberculosis 18–24 hodín a viditeľný rast na Löwensteinovej-Jensenovej pôde po 3–6 týždňoch.","s":"7819","d":"Prijatá odpoveď z vypracovaní."},{"n":352,"k":"viro","q":"Dopln nazov rekurentneho ochorenia, ktore nastava po planych nestoviciach","a":"herpes zoster","e":"Primárna infekcia VZV spôsobuje ovčie kiahne, vírus potom perzistuje v senzorických gangliách. Reaktivácia je herpes zoster (pásový opar), spravidla jednostranne v dermatóme; nejde o novú exogénnu infekciu.","s":"9637–9643"},{"n":353,"k":"viro","q":"Picornaviridae maju kapsidu","a":"kubickú","e":"Picornaviridae sú malé neobalené vírusy s pozitívnou jednovláknovou RNA a kubickou (ikosaedrálnou) symetriou kapsidy. Patria sem enterovírusy vrátane Coxsackie vírusov.","s":"1774–1780, 8610–8618"},{"n":354,"k":"diag","q":"pri KFR je pozitivny nalez","a":"4 nasobny vzostup titru","e":"Pri sérologickom dôkaze dynamiky protilátok často svedčí o infekcii štvornásobný vzostup titra medzi dvoma vzorkami. Nie je to však univerzálne pravidlo pre všetky patogény a reakcie.","s":"6207, 8397"},{"n":355,"k":"atyp","q":"pri tuberkuloze ockovanie je zamerane na ________ imunitu","a":"bunečnú","e":"BCG je živá atenuovaná vakcína z kmeňa M. bovis, používaná na prevenciu tuberkulózy. Ochrana proti intracelulárnym mykobaktériám sa opiera najmä o T-bunkovú imunitu.","s":"7834–7846, 1330–1415"},{"n":356,"k":"viro","q":"Orthomyxoviry","a":"balené viry s kapsidou spirální (též helikální) symetrie","e":"Orthomyxoviridae sú obalené vírusy so segmentovanou negatívnou ssRNA a helikálnou symetriou nukleokapsidy, zahŕňajú vírusy chrípky.","s":"1782, 9146"},{"n":357,"k":"viro","q":"HEV sa šíri hlavne","a":"fekálně-orální cestou","e":"HEV je neobalený +ssRNA vírus šíriaci sa najmä fekálno-orálnou cestou podobne ako HAV. Poznámky uvádzajú diagnostiku dôkazom IgM a real-time PCR.","s":"8684–8694"},{"n":358,"k":"viro","q":"picornaviridae _NA __balené vírusy","a":"RNA neobalené","e":"Picornaviridae sú malé neobalené vírusy s pozitívnou jednovláknovou RNA a kubickou (ikosaedrálnou) symetriou kapsidy. Patria sem enterovírusy vrátane Coxsackie vírusov.","s":"1774–1780, 8610–8618"},{"n":359,"k":"viro","q":"původce spalniček","a":"morbillivirus","e":"Vírus osýpok patrí do rodu Morbillivirus a čeľade Paramyxoviridae, je obalený −ssRNA vírus. Je mimoriadne nákazlivý, šíri sa dýchacími cestami a očkuje sa živou atenuovanou MMR vakcínou.","s":"9281–9287"},{"n":360,"k":"gpos","q":"co vytváří mikroby v nehostinném prostředí","a":"spóry","e":"Endospóry umožňujú prežitie nepriaznivých podmienok. Typickými G+ sporulujúcimi tyčinkami sú aeróbne bacily rodu Bacillus a anaeróbne klostrídie. Mykobaktérie endospóry netvoria.","s":"219–225, 7323–7327, 7557–7560"},{"n":361,"k":"viro","q":"původce poliomyelitis a.a.","a":"poliovírusy","e":"Poliovírus patrí medzi neobalené +ssRNA enterovírusy čeľade Picornaviridae. Prenáša sa fekálno-orálne, množí sa v GIT a pri neuroinvázii môže poškodiť motorické neuróny, čo vedie k chabej obrne.","s":"8642–8658"},{"n":362,"k":"gneg","q":"salmonelozou se člověk nakazí nejčastěji","a":"potrava","e":"Netyfoidné salmonelózy sa typicky prenášajú fekálno-orálne kontaminovanou potravou, najmä hydinou a vajcami. Prejavujú sa hnačkou, horúčkou a niekedy vracaním.","s":"6426–6434"},{"n":363,"k":"para","q":"nejzávažnější průběh malárie způsobuje","a":"plasmodiium falciparum","e":"Maláriu prenáša samička komára Anopheles, v ktorom prebieha pohlavný vývoj plazmódií. Gametocyty vznikajú v erytrocytoch a komár ich nasáva zo svojho hostiteľa; infekčným štádiom pre človeka sú sporozoity. P. falciparum môže spôsobiť najzávažnejšiu formu malárie. Ixodes je kliešť.","s":"10907–10923, 10955–10959"},{"n":364,"k":"para","q":"trichinellou se člověk nakazí","a":"z divočáka","e":"Trichinella spiralis sa prenáša tepelne nedostatočne upraveným mäsom s opuzdrenými larvami, napr. z diviaka. Larvy migrujú do kostrového svalstva, kde sa opuzdria a môžu vyvolať myalgie, horúčku a eozinofíliu.","s":"11167–11173"},{"n":365,"k":"viro","q":"přenos poliomyelitis","a":"fekálně orální cestou","e":"Poliovírus patrí medzi neobalené +ssRNA enterovírusy čeľade Picornaviridae. Prenáša sa fekálno-orálne, množí sa v GIT a pri neuroinvázii môže poškodiť motorické neuróny, čo vedie k chabej obrne.","s":"8642–8658"},{"n":366,"k":"myko","q":"candida albicans je ________ patogén","a":"oportunný","e":"Candida albicans je oportunistická kvasinka, ktorá môže byť súčasťou normálnej flóry GIT a vagíny. Pri oslabení imunity alebo narušení flóry sa uplatňuje ako patogén; vyznačuje sa tvorbou pseudohýf, blastokonídií a germ tubes.","s":"10141–10163"},{"n":367,"k":"atb","q":"když je inhibiční zóna menší než referenční, tak baktéria je","a":"rezistentná","e":"Diskový difúzny test je kvalitatívna skúška citlivosti. Priemer inhibičnej zóny sa porovnáva s príslušnými referenčnými hranicami daného antibiotika a mikroorganizmu.","s":"2721–2729"},{"n":368,"k":"viro","q":"Ako sa prenáša West Nile virus (WNV)?","a":"Komármi.","e":"West Nile virus je arbovírus prenášaný najmä komármi, nie fekálno-orálnou cestou.","s":"8855–8857, 8875–8877","d":"Otázka i odpoveď preformulované podľa rozhodnutia používateľa."},{"n":369,"k":"obecna","q":"čím se mohou přenášet geny rezistence na antibiotika","a":"plazmidy","e":"Konjugatívne plazmidy sa môžu prenášať medzi baktériami a niesť gény antibiotickej rezistencie, napríklad ESBL.","s":"382–392, 2615"},{"n":370,"k":"gpos","q":"která bakterie produkuje toxin syndrom toxického šoku TSST1","a":"staphylococcus aureus","e":"S. aureus môže tvoriť TSST-1, superantigén vyvolávajúci masívnu imunitnú odpoveď a syndróm toxického šoku.","s":"6879, 6901"},{"n":371,"k":"atb","q":"Vyberte chlorový preparát","a":"chloramín","e":"Halogénové prípravky sú chlórové (chlórnany, chloramíny) alebo jódové (Jodisol, Betadine a ďalšie jodofory).","s":"2276–2278"},{"n":372,"k":"viro","q":"Jaká je inkubační doba hepatitidy B ?","a":"1-6 mesiacov","e":"HBV je obalený vírus s čiastočne dvojvláknovou DNA, replikuje sa cez RNA medzistupeň pomocou reverznej transkriptázy. Prenáša sa krvou, pohlavne a perinatálne; HBsAg je povrchový (austrálsky) antigén a marker infekcie. Inkubácia trvá rádovo mesiace.","s":"9803–9831"},{"n":373,"k":"gpos","q":"Na čem se kultivuje Bacillus anthracis","a":"bežné pôdy","e":"B. anthracis je G+ sporulujúci nepohyblivý bacil s puzdrom a toxínmi, pôvodca antraxu. Prenáša sa najmä z infikovaných zvierat a ich produktov; podľa vstupnej brány vznikajú rôzne klinické formy. Bacily sú kultivačne nenáročné.","s":"7327–7358"},{"n":374,"k":"atyp","q":"Jak prokážema Chlamydophila pneumoniae","a":"žádné barvení jen nepřímý průkaz","e":"C. pneumoniae je intracelulárna baktéria spôsobujúca atypické pneumónie. V poznámkach sa uvádza sérologický dôkaz KFR/ELISA; pri chlamýdiách je možný aj priamy dôkaz antigénov alebo PCR. Pozor: tvrdenie, že sa používa iba nepriamy dôkaz, je príliš kategorické.","s":"7971, 7997, 8010","r":"Test povoľuje iba nepriamy dôkaz. Vypracovania uvádzajú v diagnostike chlamýdií okrem KFR/ELISA aj antigénovú analýzu a PCR zo sputa alebo bronchoalveolárnej laváže. Pôvodná testová odpoveď zostáva zatiaľ nezmenená."},{"n":375,"k":"atyp","q":"Co platí o Treponema palidum","a":"víc se používá nepřímý průkaz, nedá se kultivovat, teda ani barvit","e":"Pri syfilise sa využíva najmä nepriamy sérologický dôkaz. Priamy dôkaz z exsudátu tvrdého vredu je podľa vypracovaní možný mikroskopiou v zástine, imunofluorescenciou alebo PCR; kultivácia na bežných médiách nie je možná.","s":"8262–8268, 8303"},{"n":376,"k":"diag","q":"Na co je PCR","a":"důkaz nukleových kyselin","e":"PCR (polymerázová reťazová reakcia) patrí k priamemu dôkazu nukleových kyselín; používa sa pri diagnostike mnohých baktérií, vírusov a parazitov. Pri RNA vírusoch sa využíva prepis RNA na DNA.","s":"10943–10949, 8684, 8948"},{"n":377,"k":"para","q":"Co nepatří mezi motolice","a":"Diphylobothrium latum","e":"Hymenolepis nana (tasemnica detská) a Diphyllobothrium latum (škárovec široký) sú cestódy, nie hlístice ani motolice.","s":"11496–11512"},{"n":378,"k":"viro","q":"Jak se přenáší hepatitida B","a":"pohlavním stykem nebo parenterálně krví","e":"HBV je obalený vírus s čiastočne dvojvláknovou DNA, replikuje sa cez RNA medzistupeň pomocou reverznej transkriptázy. Prenáša sa krvou, pohlavne a perinatálne; HBsAg je povrchový (austrálsky) antigén a marker infekcie. Inkubácia trvá rádovo mesiace.","s":"9803–9831"},{"n":379,"k":"gpos","q":"Co způsobuje Corynebacterium diphtheriae","a":"záškrt","e":"Corynebacterium tvorí G+ nesporulujúce kyjovité tyčinky v palisádach alebo tvare havraních krídel. Toxigénny C. diphtheriae spôsobuje záškrt; rozhodujúca je produkcia difterického toxínu, ktorú možno overiť Elekovým testom.","s":"7433–7437"},{"n":380,"k":"viro","q":"Důkaz hepatitidy C","a":"ELISA, PCR","e":"HCV sa prenáša hlavne krvou, najmä kontaminovanými ihlami. Sexuálny a vertikálny prenos sú možné, ale menej efektívne. Diagnostika zahŕňa anti-HCV protilátky a priamy dôkaz RNA PCR.","s":"8944–8948, 5364"},{"n":381,"k":"atb","q":"který penicilin je na s.aureus","a":"oxacilin","e":"Vankomycín je glykopeptid účinný najmä na G+ baktérie. Oxacilín je antistafylokokový penicilín vhodný pre citlivé stafylokoky; MRSA charakterizuje rezistencia voči bežným antistafylokokovým betalaktámom.","s":"2400, 2949, 2597"},{"n":382,"k":"gneg","q":"Jake antibiotikum použijeme na Pseudomonas Aeruginosa ?","a":"piperacilín","e":"Poznámky medzi antipseudomonádové antibiotiká zaraďujú piperacilín, ceftazidím, cefepím a ďalšie skupiny. P. aeruginosa ľahko získava viacnásobnú rezistenciu, takže rozhoduje citlivosť konkrétneho izolátu.","s":"6042"},{"n":383,"k":"para","q":"Jak velká je škrkavka","a":"Dospelá škrkavka meria približne 15–35 cm.","e":"Vypracovania uvádzajú dĺžku dospelcov Ascaris lumbricoides 15–35 cm.","s":"11034","d":"Prijatá odpoveď z vypracovaní."},{"n":384,"k":"diag","q":"U jáke metody může dojít k inhibici reakce při použití gumových rukavic","a":"PCR"},{"n":385,"k":"myko","q":"Pneumocystózu způsobuje","a":"Pneumocystis Jirovecii","e":"Pneumocystis jirovecii je ľudský druh atypickej huby, pôvodca pneumocystovej pneumónie najmä pri imunodeficite. Vypracovania opisujú kvapôčkový prenos od človeka a problematickú kultiváciu in vitro; názov čeľade konkrétne neuvádzajú.","s":"10099–10121"},{"n":386,"k":"myko","q":"Jak se přenáší Pneumocystis jirovecii","a":"jen mezi lidmi","e":"Pneumocystis jirovecii je ľudský druh atypickej huby, pôvodca pneumocystovej pneumónie najmä pri imunodeficite. Vypracovania opisujú kvapôčkový prenos od človeka a problematickú kultiváciu in vitro; názov čeľade konkrétne neuvádzajú.","s":"10099–10121"},{"n":387,"k":"viro","q":"Charakter viru hepatitidy A","a":"neobalený RNA virus","e":"HAV je neobalený +ssRNA vírus čeľade Picornaviridae, má ikosaedrálnu kapsidu. Prenáša sa fekálno-orálne, po prekonaní neprechádza do chronického nosičstva. Akútna infekcia sa diagnostikuje anti-HAV IgM (ELISA), IgG pretrvávajú po prekonaní.","s":"1778–1780, 8678–8682"},{"n":388,"k":"para","q":"Faustova metoda je","a":"koncentrace stolice se síranem zinečnatým","e":"Faustova metóda je koncentračná/flotačná metóda so síranom zinočnatým a centrifugáciou, pri ktorej sa parazitárne útvary zachytávajú na krycom sklíčku. Kato je doplnková metóda vyšetrenia stolice.","s":"11147–11163"},{"n":389,"k":"obecna","q":"Základní barvení","a":"Gramovo","e":"Gramovo farbenie používa kryštálovú violeť, Lugolov roztok, odfarbenie alkoholom a kontrastný červený safranín. G+ zostávajú fialové, G− sa dofarbia na červeno.","s":"119–131"},{"n":390,"k":"viro","q":"Inkubační doba HAV","a":"2-4 týždne","e":"HAV je neobalený +ssRNA vírus čeľade Picornaviridae, má ikosaedrálnu kapsidu. Prenáša sa fekálno-orálne, po prekonaní neprechádza do chronického nosičstva. Akútna infekcia sa diagnostikuje anti-HAV IgM (ELISA), IgG pretrvávajú po prekonaní.","s":"1778–1780, 8678–8682"},{"n":391,"k":"viro","q":"Mezi paramyxoviridae nepatří","a":"rubivirus","e":"Vírus ružienky (Rubivirus) nepatrí do Paramyxoviridae; vypracovania z roku 2020 ho zaraďujú do Togaviridae (historické zaradenie). Morbillivirus je naopak paramyxovírus.","s":"8840, 9281"},{"n":392,"k":"para","q":"Hovězí teniozu způsobuje","a":"Taenia saginata","e":"Tasemnice majú skolex s prísavkami (T. solium aj háčiky), strobilu s článkami obsahujúcimi maternicu a vajíčka. T. saginata sa prenáša hovädzím mäsom s cysticerkami, T. solium bravčovým. Vajíčka sa morfologicky typicky nerozlíšia; pomáha vetvenie maternice a skolex. Cysticerkóza človeka vzniká po požití vajíčok T. solium.","s":"11378–11425"},{"n":393,"k":"atyp","q":"Mycoplasma môže spôsobiť","a":"atypické pneumónie","e":"Mycoplasma pneumoniae nemá rigidnú bunkovú stenu; preto betalaktámy nepôsobia na jej typický cieľ. Infikuje epitel dýchacích ciest a spôsobuje primárnu atypickú pneumóniu.","s":"7916–7935"},{"n":394,"k":"myko","q":"Nejčastější kvasinka","a":"candida albicans","e":"Candida albicans je oportunistická kvasinka, ktorá môže byť súčasťou normálnej flóry GIT a vagíny. Pri oslabení imunity alebo narušení flóry sa uplatňuje ako patogén; vyznačuje sa tvorbou pseudohýf, blastokonídií a germ tubes.","s":"10141–10163"},{"n":395,"k":"viro","q":"Priony sú povahovo _____proteíny","a":"glykoproteíny","e":"Prionózy sú chronické spongiformné encefalopatie CNS (napr. Creutzfeldtova–Jakobova choroba). Infekčná patologická forma PrP má zmenenú konformáciu oproti bežnému membránovému PrP a podporuje jej ďalšiu premenu; nejde o mikroorganizmus s vlastnou nukleovou kyselinou.","s":"9921–9929"},{"n":396,"k":"diag","q":"Jak NELZE vytvořit anaerobní podmínky","a":"kultivace v hermeticky uzavřeném prostoru se svíčkou","e":"Anaeróbne podmienky sa vytvárajú napríklad anaerostatom, anaeróbnym boxom alebo vrstvou parafínu na VL bujóne. V anaerostate sa kyslík odstraňuje reakciou s vodíkom za katalýzy paládiom; sviečka sama úplnú anaerobiózu nezabezpečí.","s":"7720–7730"},{"n":397,"k":"gneg","q":"Vyber G-neferm tyčinku","a":"acinetobacter","e":"Pseudomonas, Burkholderia, Stenotrophomonas a Acinetobacter sú G− nefermentujúce mikróby, často oportunistické a nozokomiálne. P. aeruginosa je OXI+, má zelený pigment a typickú vôňu jazmínu; vyvoláva aj infekcie popálenín. Serratia je naopak enterobaktéria.","s":"6016–6042, 6068–6082, 6594"},{"n":398,"k":"gneg","q":"Moraxella catarhalis způsobí nejčastěji","a":"zápaly HCD","e":"Moraxella catarrhalis je G− kok podobný neisseriám, súčasť flóry faryngu. Môže spôsobiť sinusitídu, otitis media aj infekcie dolných dýchacích ciest.","s":"6811–6819"},{"n":399,"k":"viro","q":"Virus vztekliny se šíří","a":"axónmi neurónov","e":"Lyssavirus spôsobuje besnotu (rabies). Má výrazný neurotropizmus; z miesta vstupu preniká retrográdnym axonálnym transportom do CNS. Inkubácia býva variabilná podľa miesta a rozsahu nákazy, poznámky uvádzajú 10 dní až roky.","s":"9326–9357"},{"n":400,"k":"viro","q":"Vyšetření na žloutenku A","a":"serológia","e":"HAV je neobalený +ssRNA vírus čeľade Picornaviridae, má ikosaedrálnu kapsidu. Prenáša sa fekálno-orálne, po prekonaní neprechádza do chronického nosičstva. Akútna infekcia sa diagnostikuje anti-HAV IgM (ELISA), IgG pretrvávajú po prekonaní.","s":"1778–1780, 8678–8682"},{"n":401,"k":"atyp","q":"Kto skumal Rickettsie","a":"Stanislaus Prowazek"},{"n":402,"k":"atb","q":"Ktore atb neovplyvnia ESBL?","a":"amikacin (rozne betalaktamy)","e":"ESBL sú betalaktamázy s rozšíreným spektrom, často u E. coli a klebsiel, štiepiace betalaktámový kruh; gény sa šíria plazmidmi. Amikacín je aminoglykozid, teda nie substrát ESBL, hoci baktéria môže mať nezávislú aminoglykozidovú rezistenciu.","s":"2609–2619, 2368"},{"n":403,"k":"diag","q":"Kde sa uchovava moc, ktory nemozeme hned spracovat?","a":"v lednicce","e":"Vzorku moču je potrebné doručiť do laboratória do dvoch hodín, inak sa podľa poznámok uchováva v chladničkovej teplote. Pri ponechaní v teple sa môžu množiť prítomné baktérie a kvasinky, čo skreslí kvantitatívny výsledok.","s":"5251"},{"n":404,"k":"atb","q":"Vyber toxoidovú vakcínu","a":"tetanus","e":"Toxoid je inaktivovaný toxín, ktorý si zachováva antigénnosť. Proti záškrtu a tetanu je očkovanie zamerané na tvorbu neutralizačných protilátok proti toxínom, nie priamo proti baktérii.","s":"4026–4074, 7437, 7557–7580"},{"n":405,"k":"atb","q":"Ktore atb sa neda pouzit na G+ koky?","a":"aztreonam, kolistín, metronidazol, gentamicín, amikacín....","e":"Kolistín a aztreonam pôsobia predovšetkým proti G− baktériám; metronidazol najmä na anaeróby. Aminoglykozidy sa pri niektorých G+ infekciách využívajú synergicky v kombinácii, takže celý zoznam pri otázke 405 nemožno chápať absolútne.","s":"2366–2370, 2400–2412","r":"Test zaraďuje gentamicín a amikacín medzi ATB, ktoré sa nedajú použiť na G+ koky. Vypracovania opisujú aminoglykozidy najmä v kontexte G− baktérií, ale uvádzajú aj synergické kombinácie (napríklad pri G+ infekciách); absolútne tvrdenie si vyžaduje overenie. Pôvodná testová odpoveď zostáva zatiaľ nezmenená."},{"n":406,"k":"gneg","q":"Vybrat G- neferm. tycinku","a":"burkholderia","e":"Pseudomonas, Burkholderia, Stenotrophomonas a Acinetobacter sú G− nefermentujúce mikróby, často oportunistické a nozokomiálne. P. aeruginosa je OXI+, má zelený pigment a typickú vôňu jazmínu; vyvoláva aj infekcie popálenín. Serratia je naopak enterobaktéria.","s":"6016–6042, 6068–6082, 6594"},{"n":407,"k":"gpos","q":"prujem po podani atb","a":"Cl. difficile","e":"C. difficile (dnes aj Clostridioides difficile) sa môže premnožiť po narušení črevnej flóry antibiotikami. Toxíny A/B spôsobujú poškodenie črevnej sliznice, hnačku až pseudomembranóznu kolitídu. V stolici sa vyšetrujú toxíny a antigény.","s":"7583–7607"},{"n":408,"k":"atb","q":"Co neni antimykotikum","a":"cefalosporín","e":"Cefalosporíny sú betalaktámové antibakteriálne antibiotiká, ktoré inhibujú syntézu bakteriálnej bunkovej steny. Na rozdiel od antimykotík nemajú ako cieľ špecifické štruktúry húb.","s":"2356, 2996–3004"},{"n":409,"k":"diag","q":"V rane pseudomonas aeruginosa","a":"kolonizácia","e":"Rozlíšenie kolonizácie od infekcie závisí od klinického obrazu. Samotné zachytenie baktérie z povrchu rany bez známok zápalu ešte nedokazuje infekciu.","s":"681–718, 5430–5472"},{"n":410,"k":"gneg","q":"Pseudomonáda má _________ kolónie","a":"zelené","e":"Pseudomonas, Burkholderia, Stenotrophomonas a Acinetobacter sú G− nefermentujúce mikróby, často oportunistické a nozokomiálne. P. aeruginosa je OXI+, má zelený pigment a typickú vôňu jazmínu; vyvoláva aj infekcie popálenín. Serratia je naopak enterobaktéria.","s":"6016–6042, 6068–6082, 6594"},{"n":411,"k":"para","q":"Amébové dysentérie","a":"Entamoeba histolytica","e":"Entamoeba histolytica spôsobuje amébovú dyzentériu – jej invazívna forma magna narúša sliznicu hrubého čreva a môže vyvolať aj pečeňový absces. Keratitída nositeľov kontaktných šošoviek súvisí s rodom Acanthamoeba.","s":"10689–10711, 10741–10743"},{"n":412,"k":"obecna","q":"Bežne v ústach nájdeme","a":"streptokoky, neisserie","e":"Vaginálnu mikroflóru tvoria najmä laktobacily; v ústnej dutine sú normálne najmä nepatogénne streptokoky, neisserie, hemofily a anaeróby.","s":"1685–1695"},{"n":413,"k":"viro","q":"Parotitis inkubačná doba","a":"18-21 dní","e":"Vírus epidemickej parotitídy (príušníc, mumps) sa šíri kvapôčkami a postihuje slinné žľazy, môže postihnúť aj gonády a CNS. Vypracovania uvádzajú inkubáciu približne 20 dní (10–21 dní).","s":"9264–9266"},{"n":414,"k":"para","q":"Lamblie ako sa uchytia na črevo","a":"prísavný disk","e":"Giardia intestinalis (lamblia) je prvok, nie baktéria. Trofozoit sa prisáva ventrálnym diskom k sliznici tenkého čreva a vyvoláva malabsorpciu. Diagnostikuje sa mikroskopiou cyst/trofozoitov alebo dôkazom antigénu v stolici, nie krvným náterom či bakteriálnym diskovým testom.","s":"10773–10783"},{"n":415,"k":"diag","q":"Odber moča odhrnúť pysky a predkožku...pravda/nepravda","a":"pravda","e":"Pri kultivácii moču sa musí predísť kontaminácii flórou genitálu a uretry. Poznámky uvádzajú dôkladnú hygienu ústia močovej trubice a genitálu; pri infekcii vyšších etáží sa odoberá stredný prúd.","s":"5251, 5280"},{"n":416,"k":"obecna","q":"Správne tvrdenie o anaeroboch","a":"bežne črevo a ústna dutina","e":"Rezidentná mikroflóra zahŕňa veľké množstvo mikróbov v čreve, ústach a na ďalších nesterilných povrchoch. Nález neobvyklého mikróba bez klinických príznakov nemusí znamenať etiologického pôvodcu infekcie.","s":"1673–1695"},{"n":417,"k":"gneg","q":"Napsat který rod má vůni po jasmínu, zelené kolonie a je oxidása pozitivní-","a":"Pseudomonas","e":"Pseudomonas, Burkholderia, Stenotrophomonas a Acinetobacter sú G− nefermentujúce mikróby, často oportunistické a nozokomiálne. P. aeruginosa je OXI+, má zelený pigment a typickú vôňu jazmínu; vyvoláva aj infekcie popálenín. Serratia je naopak enterobaktéria.","s":"6016–6042, 6068–6082, 6594"},{"n":418,"k":"diag","q":"Hnis v břiše čím nabereš","a":"stříkačka se zátkou","e":"Pri infekciách brušnej dutiny treba myslieť na zmiešanú flóru vrátane striktne anaeróbnych baktérií (Bacteroides fragilis a ďalšie); vhodný transport vzorky má zamedziť ich kontaktu s kyslíkom. Presný typ uzáveru odberového zariadenia poznámky neuvádzajú.","s":"4959, 5464"},{"n":419,"k":"viro","q":"Inkubační doba vztekliny","a":"1-2 měsíce","e":"Lyssavirus spôsobuje besnotu (rabies). Má výrazný neurotropizmus; z miesta vstupu preniká retrográdnym axonálnym transportom do CNS. Inkubácia býva variabilná podľa miesta a rozsahu nákazy, poznámky uvádzajú 10 dní až roky.","s":"9326–9357"},{"n":420,"k":"gneg","q":"Je H. influenzae v českém očkovacím kalendáři ?","a":"áno","e":"Najvýznamnejší opuzdrený sérotyp H. influenzae je b (Hib); jeho puzdro je faktor virulencie. Vypracovania uvádzajú očkovanie proti invazívnym Hib infekciám detí.","s":"6631, 4072"},{"n":421,"k":"atyp","q":"Napsat která bakterie způsobuje psitakozu/ornitozu","a":"Chlamydophila psittaci","e":"C. trachomatis: sérotypy A–C vyvolávajú trachóm, D–K urogenitálne infekcie a konjunktivitídu, L1–L3 lymfogranuloma venereum. Psitakózu (ornitózu) spôsobuje C. psittaci, ktorá sa prenáša z vtákov.","s":"7971–8008"},{"n":422,"k":"gpos","q":"která G+ bakterie má emetický toxin","a":"Bacillus cereus","e":"Bacillus cereus je pohyblivý sporulujúci G+ bacil. Emetický toxín spôsobuje nauzeu a vracanie; iný toxín je spojený s hnačkovým syndrómom.","s":"7362–7368"},{"n":423,"k":"diag","q":"KFR","a":"Protilátky jsou králičí, morčecí je komplement"},{"n":424,"k":"gpos","q":"bacillus v krku","a":"kontaminácia","e":"Bacily sú ubikvitárne, mnohé majú nízku patogenitu a kontaminujú klinické vzorky. Nález Bacillus v hrdle sa preto interpretuje podľa klinického kontextu.","s":"7327"},{"n":425,"k":"atb","q":"Na co pouzijeme racionalni lecbu atb","a":"sinusitídy","e":"Racionálna antibiotická terapia zohľadňuje pôvodcu, citlivosť na ATB a miesto infekcie. Výber antibiotika pri sinusitíde závisí od etiológie; nie každá sinusitída je bakteriálna.","s":"2709–2733, 2827–2845"},{"n":426,"k":"atyp","q":"Vyberte spatnou odpoved o M.leprae","a":"se kultivuje 3-6 tydnu (nedá sa)","e":"M. leprae (Hansenov bacil) má extrémne dlhú generačnú dobu 12–14 dní, napáda aj Schwannove bunky periférnych nervov. Vypracovania uvádzajú až ročné experimentálne množenie; bežná kultivácia in vitro na pôde nie je možná ako pri M. tuberculosis.","s":"7868–7878"},{"n":427,"k":"obecna","q":"Jakou barvu má safranin ?","a":"červenú","e":"Gramovo farbenie používa kryštálovú violeť, Lugolov roztok, odfarbenie alkoholom a kontrastný červený safranín. G+ zostávajú fialové, G− sa dofarbia na červeno.","s":"119–131"},{"n":428,"k":"gneg","q":"Jak získává živiny pseudomonada?","a":"aeróbna respirácia","e":"Fermentácia vytvára neúplne oxidované produkty (organické kyseliny a alkoholy). Aeróbna respirácia využíva kyslík ako koncový akceptor elektrónov a môže viesť k úplnej oxidácii na CO₂ a vodu. Pseudomonády sú nefermentujúce.","s":"287–295, 6007–6016"},{"n":429,"k":"para","q":"Blatella germanica je","a":"Rus domáci"},{"n":430,"k":"atb","q":"Baktericidni ATB","a":"umrcuje mikroba","e":"Baktericídne ATB mikroorganizmus usmrcujú, bakteriostatické inhibujú jeho množenie. Makrolidy typicky inhibujú proteosyntézu na 50S ribozomálnej podjednotke.","s":"2348–2370"},{"n":431,"k":"atb","q":"Co nepatří mezi aminoglykosidy ?","o":["amikacín","streptomycín","erytromycín"],"c":[2],"e":"Gentamicín patrí medzi aminoglykozidy (30S podjednotka); erytromycín je makrolid (50S podjednotka).","s":"2368–2370, 3170–3240"},{"n":432,"k":"atyp","q":"Mezi testy prokazující buněčnou imunitu patří","a":"interferon gama pri TBC","e":"QuantiFERON-TB Gold (IGRA) skúma schopnosť T-lymfocytov produkovať interferón gama po stimulácii antigénmi mykobaktérií; ide o dôkaz bunkovej imunitnej odpovede.","s":"7780"},{"n":433,"k":"atyp","q":"Mezi příznaky syfilis nepatří","a":"ulcus molle","e":"Syfilis (T. pallidum) sa prenáša najmä pohlavne, možný je aj transplacentárny prenos. Primárnym prejavom je obvykle nebolestivý tvrdý vred (ulcus durum). Mäkký bolestivý vred (ulcus molle) je iná choroba, vyvoláva ju H. ducreyi.","s":"8274–8285, 6657"},{"n":434,"k":"gpos","q":"ak se dá předcházet záškrtu","a":"toxoidná vakcína","e":"Toxoid je inaktivovaný toxín, ktorý si zachováva antigénnosť. Proti záškrtu a tetanu je očkovanie zamerané na tvorbu neutralizačných protilátok proti toxínom, nie priamo proti baktérii.","s":"4026–4074, 7437, 7557–7580"},{"n":435,"k":"gpos","q":"Bakterie tyčinka je:","o":["Listeria","Neisseria","Kocuria","Erysipelothrix"],"c":[3],"e":"Erysipelothrix má tvar dlhej koryneformnej tyčinky, na rozdiel od stafylokokov a streptokokov, ktoré sú koky.","s":"65–67, 7274–7288"},{"n":436,"k":"atb","q":"Makrolidy jsou","a":"bakteriostatické","e":"Baktericídne ATB mikroorganizmus usmrcujú, bakteriostatické inhibujú jeho množenie. Makrolidy typicky inhibujú proteosyntézu na 50S ribozomálnej podjednotke.","s":"2348–2370"},{"n":437,"k":"gneg","q":"U kterého kmene nejde testovat citlivost na ATB na MH agaru ?","a":"Haemophilus + Neisseria","e":"Muellerov-Hintonov agar je bežná pôda na antibiotické skúšky; kultivačne náročné hemofily a neisserie na jednoduchých pôdach nerastú dostatočne a potrebujú obohatené podmienky (napr. čokoládový agar).","s":"558, 594, 6642, 6740–6749"},{"n":438,"k":"viro","q":"Bežne sa očkuje proti hepatitídam","a":"A a B","e":"Proti hepatitíde A sa používa inaktivovaná vakcína, proti hepatitíde B rekombinantná vakcína s povrchovým antigénom HBsAg.","s":"4025, 4038, 8682, 9829"},{"n":439,"k":"atyp","q":"Moření se používá před kultivaci","a":"Mycobacterium tuberculosis","e":"Pred kultiváciou mykobaktérií sa bežná sprievodná mikroflóra vzorky potláča dekontamináciou (morením); pred kultiváciou sa vzorka následne neutralizuje.","s":"7836"},{"n":440,"k":"para","q":"Napis Původce spave nemoci","a":"Tryponosoma brucei/spavičná","e":"Africká spavá choroba je vyvolaná Trypanosoma brucei gambiense alebo T. b. rhodesiense, prenášaná muchou tse-tse (Glossina). Pri postihnutí CNS vzniká meningoencefalitída a poruchy spánku.","s":"10463–10506"},{"n":441,"k":"gpos","q":"VL bujón je","a":"pomnožovací","e":"VL bujón je tekuté médium na anaeróbnu kultiváciu a pomnoženie; podľa poznámok sa prístupu kyslíka bráni mechanicky vrstvou parafínu. Ďalšie anaeróbne pôdy: tioglykolát, Schaedler, Wilkins-Chalgren.","s":"592, 7720–7726"},{"n":442,"k":"gpos","q":"Od čeho odlišujeme Listerie na zluc eskulinove","a":"Corynebacterium","e":"Listeria rastie na žlčovo-eskulínovej pôde, kde hydrolýza eskulínu vedie k čiernemu sfarbeniu. Corynebacterium je morfologicky koryneformná G+ tyčinka, pre ktorú zdroj uvádza okrem krvného agaru pôdu Clauberg.","s":"7256–7270, 7433"},{"n":443,"k":"para","q":"Jak pozorujeme vajíčka parazitů","a":"10*20-40","e":"Na parazitologické vyšetrenie sa používa kusová stolica a mikroskopia vajíčok/cýst po príprave metódou Kato alebo po koncentrácii podľa Fausta. Presné zväčšenie a podmienky uchovávania parazitologickej vzorky tu nie sú uvedené.","s":"4883–4885, 11147–11163"},{"n":444,"k":"para","q":"Jak nediagnostikujeme krevní parazity","a":"zrážanlivá krv","e":"Krvné parazity, napríklad plazmódiá, sa diagnostikujú priamou mikroskopiou hrubej a tenkej kvapky; pri trypanozómach sa uvádza nezrážanlivá krv. Zrazenina nie je vhodný materiál pre takýto mikroskopický dôkaz.","s":"10587, 10943–10949"},{"n":445,"k":"obecna","q":"E-coli v ústní dutině","a":"transientni flóra, nebo-li náhodný nález","e":"Rezidentná mikroflóra zahŕňa veľké množstvo mikróbov v čreve, ústach a na ďalších nesterilných povrchoch. Nález neobvyklého mikróba bez klinických príznakov nemusí znamenať etiologického pôvodcu infekcie.","s":"1673–1695"},{"n":446,"k":"para","q":"Prevence malarie","a":"chemoprofylaxe","e":"Prevencia malárie zahŕňa ochranu pred komármi a podľa rizika oblasti antimalarickú chemoprofylaxiu; vypracovania zdôrazňujú rozdielny geografický výskyt a rezistenciu.","s":"3957, 10921–10939"},{"n":447,"k":"gpos","q":"Které druhy G+ vytváří spory","a":"některé G+ anaeroby","e":"Endospóry umožňujú prežitie nepriaznivých podmienok. Typickými G+ sporulujúcimi tyčinkami sú aeróbne bacily rodu Bacillus a anaeróbne klostrídie. Mykobaktérie endospóry netvoria.","s":"219–225, 7323–7327, 7557–7560"},{"n":448,"k":"gneg","q":"EPEC co to znamená","a":"enteropatogenni","e":"EPEC (enteropatogénna E. coli) adheruje na črevnú sliznicu a vyvoláva najmä novorodenecké hnačky; využíva efektorové molekuly prenášané sekrečným systémom III. typu.","s":"6547"},{"n":449,"k":"obecna","q":"klinicky vyznamne mikroby kultivujeme najcastejsie pri","a":"37°C","e":"Psychrofily preferujú nízku teplotu (približne 0–20 °C); väčšina ľudských patogénov má optimum 35–37 °C. Nie všetky vonkajšie baktérie sú psychrofilné.","s":"502, 524"},{"n":450,"k":"viro","q":"ktere nemoci prenasi komar","a":"dengue, zluta zimnice, malarie","e":"Flavivírusy sú obalené +ssRNA vírusy s ikosaedrálnou symetriou. Patria medzi ne vírus žltej zimnice, dengue aj kliešťovej encefalitídy; komáre Aedes prenášajú žltú zimnicu a dengue, komáre Anopheles maláriu, nie kliešťovú encefalitídu.","s":"8851–8861, 8875–8886, 11657"},{"n":451,"k":"diag","q":"Asymptomatická bakteriurie se léčí","a":"len u tehotných","e":"Asymptomatická bakteriúria znamená opakovaný významný nález baktérií v moči bez príznakov. Vypracovania uvádzajú okrem tehotných aj ďalšie osobitné skupiny. Odpoveď „len u tehotných“ je preto príliš absolútna; ide o učebný materiál z roku 2020, nie aktuálne klinické odporúčanie.","s":"5199","r":"Test uvádza liečbu len u tehotných. Vypracovania (riadok 5199) uvádzajú aj pacientov po transplantácii obličky a pacientov s implantátmi urogenitálneho traktu. Ide o starší učebný materiál, nie o aktuálne klinické odporúčanie. Pôvodná testová odpoveď zostáva zatiaľ nezmenená."},{"n":452,"k":"atyp","q":"Jak se barví Ziel-Neelsenem mykobakterie","a":"rúžová","e":"Mykobaktérie majú voskovitú acidorezistentnú bunkovú stenu. Po zafarbení karbolfuchsínom odolajú odfarbeniu kyslým alkoholom a zostávajú červené až ružové, pozadie sa kontrastne dofarbuje.","s":"131, 7759–7761"},{"n":453,"k":"gneg","q":"Obligátní patogen enterobakterii","a":"Shigella","e":"Shigella je obligátny črevný patogén, spôsobuje bacilárnu dyzentériu s veľmi nízkou infekčnou dávkou. Prenos špinavými rukami je častý.","s":"6450–6465"},{"n":454,"k":"gneg","q":"Citlivost na ATB na MH agaru nejde u","a":"Neisseria","e":"Muellerov-Hintonov agar je bežná pôda na antibiotické skúšky; kultivačne náročné hemofily a neisserie na jednoduchých pôdach nerastú dostatočne a potrebujú obohatené podmienky (napr. čokoládový agar).","s":"558, 594, 6642, 6740–6749"},{"n":455,"k":"diag","q":"Po pozitivní hemokultovaci neděláme jaké hodnocení","a":"přímou identifikaci patogena","e":"Pri pozitívnej hemokultúre sa podľa poznámok ďalej kultivuje na pevných pôdach, aby sa získal izolát na identifikáciu a skúšky citlivosti. Priamy dôkaz patogéna zo vzorky je iná diagnostická stratégia; absolútne tvrdenie o nemožnosti priamej identifikácie je príliš silné.","s":"4325–4327","r":"Test vylučuje priamu identifikáciu patogéna po pozitivite hemokultúry. Vypracovania uvádzajú následnú subkultiváciu na pevných pôdach a priamy dôkaz agens z pôvodnej vzorky ako samostatný postup; zákaz priamej identifikácie z pozitívnej hemokultúry výslovne neuvádzajú. Pôvodná testová odpoveď zostáva zatiaľ nezmenená."},{"n":456,"k":"gneg","q":"Vibria se liší od Enterobacterii","a":"O+","e":"Vibriá sú G− zakrivené, pohyblivé, fakultatívne anaeróbne tyčinky s polárnym bičíkom. Znášajú vyššie pH a sú oxidáza pozitívne; to pomáha pri odlíšení od enterobaktérií.","s":"6333–6361"},{"n":457,"k":"gpos","q":"K čemu se používá peroxid","a":"dezinfekcia a katalázový test","e":"Peroxid vodíka je oxidačné dezinficiens; kataláza ho rozkladá na vodu a kyslík, čo sa pri pozitívnom katalázovom teste prejaví bublinkami kyslíka.","s":"2266–2274, 6855–6863"},{"n":458,"k":"gneg","q":"Co nepatří mezi G - neferm. Tyčinky","a":"Serratia","e":"Pseudomonas, Burkholderia, Stenotrophomonas a Acinetobacter sú G− nefermentujúce mikróby, často oportunistické a nozokomiálne. P. aeruginosa je OXI+, má zelený pigment a typickú vôňu jazmínu; vyvoláva aj infekcie popálenín. Serratia je naopak enterobaktéria.","s":"6016–6042, 6068–6082, 6594"},{"n":459,"k":"gpos","q":"Dopsat co způsobuje revmatickou horečku ?","a":"Str. pyogenes","e":"ASLO sú protilátky proti streptolyzínu O, antigénnemu hemolyzínu S. pyogenes. Neutralizujú jeho hemolytický účinok; vyšetrenie pomáha preukázať prekonanú streptokokovú infekciu pri neskorých imunologických následkoch, napr. reumatickej horúčke, nie bežnú akútnu angínu.","s":"6980–6996"},{"n":460,"k":"atyp","q":"Aký priamy test sa NEpouziva na treponemy?","a":"PCR","e":"Pozor: zdroj priamo uvádza PCR spolu s mikroskopiou v zástine a imunofluorescenciou medzi metódami priameho dôkazu T. pallidum z exsudátu tvrdého vredu. Testová odpoveď preto odporuje vypracovaniam.","s":"8303","r":"Test označuje PCR za priamy test, ktorý sa pri treponémach nepoužíva. Vypracovania výslovne uvádzajú PCR medzi metódami priameho dôkazu T. pallidum z exsudátu tvrdého vredu. Pôvodná testová odpoveď zostáva zatiaľ nezmenená."},{"n":461,"k":"gpos","q":"ako odlisime erysipelothrix od listerie","a":"kataláza","e":"L. monocytogenes je G+ fakultatívne intracelulárna tyčinka, kataláza pozitívna (Erysipelothrix negatívna). Znáša chlad a soľ, prenáša sa potravou a u novorodencov či imunokompromitovaných spôsobuje závažné infekcie.","s":"7252–7270"},{"n":462,"k":"atb","q":"jaký způsob dezinfekce uplatníme na porcelánové nádobí","a":"autoklávovanie","e":"Sterilizácia zničí všetky mikroorganizmy; autoklávovanie využíva nasýtenú paru pod tlakom pri 121–134 °C. Je vhodné aj pre sklo a porcelán.","s":"2204–2214"},{"n":463,"k":"diag","q":"najčastejším respiračním vzorkem na vyšetření je","a":"sputum","e":"Sputum je základný materiál na mikrobiologické vyšetrenie dolných dýchacích ciest. Pri kultivácii treba posúdiť, či vzorka nie je kontaminovaná flórou horných dýchacích ciest (napr. prítomnosťou epitélií).","s":"4683, 7086"},{"n":464,"k":"gneg","q":"čierny kašeľ spôsobí","a":"Bordetella pertussis","e":"Bordetella pertussis je aeróbny G− kokobacil šíriaci sa kvapôčkami. Prichytí sa na riasinkový epitel dýchacích ciest; pertusový toxín prispieva k typickým záchvatom kašľa. Diagnosticky sa využíva PCR, kultivácia a sérológia.","s":"6114–6138"}]}</script>
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById('kviz-data').textContent);
+  const TOPICS = DATA.topics;
+  const T = Object.fromEntries(TOPICS.map(t => [t.id, t]));
+  const Q = DATA.questions;
+  const byN = Object.fromEntries(Q.map(q => [q.n, q]));
+  const KEY = 'mikrokviz-v1';
+  const LET = 'ABCDEFGH';
+  const app = document.getElementById('app');
+
+  let S = load();
+  const revealed = new Set();      // otvorené otázky s ukázanou odpoveďou, zatiaľ neohodnotené
+  const selected = {};             // n -> Set, pri otázkach s viac správnymi odpoveďami
+  const ui = { filter: {}, query: '', shuffled: {} };
+  let route = null;
+  let deck = null;
+
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || '{}');
+      return { a: s.a || {}, p: s.p || {}, streak: s.streak | 0, best: s.best | 0, order: s.order === 'rand' ? 'rand' : 'seq' };
+    } catch (e) {
+      return { a: {}, p: {}, streak: 0, best: 0, order: 'seq' };
+    }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* bez úložiska postup vydrží do zatvorenia */ }
+  }
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const plural = (n, one, few, many) => n === 1 ? one : (n >= 2 && n <= 4 ? few : many);
+  const answered = n => S.a[n] === 0 || S.a[n] === 1;
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function stats(qs) {
+    let ok = 0, bad = 0;
+    for (const q of qs) {
+      if (S.a[q.n] === 1) ok++;
+      else if (S.a[q.n] === 0) bad++;
+    }
+    return { total: qs.length, ok, bad, done: ok + bad };
+  }
+  function groupOf(src) {
+    const m = /(\d+)/.exec(src || '');
+    if (!m) return '';
+    const l = +m[1];
+    return l < 2177 ? 'A1' : l < 4232 ? 'A2' : l < 5886 ? 'A3' : l < 8482 ? 'B' : l < 9942 ? 'C2' : l < 10449 ? 'C1' : 'C3';
+  }
+
+  const ICON_OK = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 9.3l2.3 2.3 4.7-4.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const ICON_BAD = '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.3 6.3l5.4 5.4M11.7 6.3l-5.4 5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const ICON_WARN = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5l6 10.5H1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 5.5v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/><circle cx="7" cy="10.3" r=".8" fill="currentColor"/></svg>';
+  const ICON_BACK = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const ICON_SEARCH = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.6 10.6L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>';
+
+  function ring(st) {
+    const r = 18, C = 2 * Math.PI * r, t = st.total || 1;
+    const okL = C * st.ok / t, badL = C * st.bad / t;
+    const pct = st.total ? Math.round(100 * st.ok / st.total) : 0;
+    return `<svg class="dish" viewBox="0 0 48 48" width="52" height="52" aria-hidden="true">
+      <circle class="dish-plate" cx="24" cy="24" r="23"/>
+      <circle class="dish-track" cx="24" cy="24" r="${r}"/>
+      ${st.ok ? `<circle class="dish-ok" cx="24" cy="24" r="${r}" stroke-dasharray="${okL.toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 24 24)"/>` : ''}
+      ${st.bad ? `<circle class="dish-bad" cx="24" cy="24" r="${r}" stroke-dasharray="${badL.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-okL).toFixed(2)}" transform="rotate(-90 24 24)"/>` : ''}
+      <text class="dish-num" x="24" y="24.5" text-anchor="middle" dominant-baseline="middle">${pct}%</text>
+    </svg>`;
+  }
+  function bar(st) {
+    const t = st.total || 1;
+    return `<div class="bar" role="img" aria-label="${st.ok} správne, ${st.bad} chybne z ${st.total}">
+      <span class="b-ok" style="width:${(100 * st.ok / t).toFixed(2)}%"></span>
+      <span class="b-bad" style="width:${(100 * st.bad / t).toFixed(2)}%"></span>
+    </div>`;
+  }
+  function resetBlock(scope) {
+    const what = scope === 'all' ? 'celý postup' : 'postup v tomto výbere';
+    return `<div class="reset" data-scope="${scope}">
+      <button class="btn-quiet" type="button" data-act="reset-ask">Vymazať ${what}</button>
+      <span class="reset-confirm" hidden>Naozaj vymazať odpovede?
+        <button class="btn-danger" type="button" data-act="reset-yes">Vymazať</button>
+        <button class="btn-quiet" type="button" data-act="reset-no">Nechať tak</button>
+      </span>
+    </div>`;
+  }
+  function updateTop() {
+    document.getElementById('streak').innerHTML = `séria <b>${S.streak}</b> · rekord <b>${S.best}</b>`;
+  }
+
+  /* Domovská obrazovka */
+  function renderHome() {
+    const all = stats(Q);
+    const disputed = Q.filter(q => q.r).length;
+    const topicsWord = TOPICS.length === 9 ? 'deväť tém' : `${TOPICS.length} tém`;
+    app.innerHTML = `
+      <section class="home-head">
+        <h1>${Q.length} otázok, ${topicsWord}</h1>
+        <p class="lede">Otázky zo skúškového testu. Po každej odpovedi sa ukáže vysvetlenie z vypracovaných otázok. Pri sporných otázkach je aj poznámka, v čom sa test a vypracovania nezhodujú.</p>
+        <div class="overall">
+          <dl class="figs">
+            <div><dt>zodpovedané</dt><dd>${all.done} <small>/ ${all.total}</small></dd></div>
+            <div><dt>správne</dt><dd class="ok">${all.ok}</dd></div>
+            <div><dt>chyby</dt><dd class="bad">${all.bad}</dd></div>
+            <div><dt>rekord série</dt><dd>${S.best}</dd></div>
+          </dl>
+          ${bar(all)}
+        </div>
+      </section>
+      <section class="decks" aria-label="Rýchly výber">
+        <a class="deck deck-all" href="#vse" data-route="vse">${ring(all)}
+          <span class="deck-text"><span class="deck-title">Všetky otázky</span><span class="deck-meta">celý test po poradí alebo náhodne</span></span></a>
+        <a class="deck${all.bad ? '' : ' is-empty'}" href="#chyby" data-route="chyby"><span class="count bad">${all.bad}</span>
+          <span class="deck-text"><span class="deck-title">Moje chyby</span><span class="deck-meta">${all.bad ? 'otázky na zopakovanie' : 'zatiaľ žiadne'}</span></span></a>
+        <a class="deck" href="#sporne" data-route="sporne"><span class="count warn">${disputed}</span>
+          <span class="deck-text"><span class="deck-title">Sporné otázky</span><span class="deck-meta">test a vypracovania sa nezhodujú</span></span></a>
+      </section>
+      <section aria-labelledby="temy">
+        <h2 class="section-title" id="temy">Témy</h2>
+        <div class="topics">
+          ${TOPICS.map(t => {
+            const st = stats(Q.filter(q => q.k === t.id));
+            const meta = `${st.total} ${plural(st.total, 'otázka', 'otázky', 'otázok')}` +
+              (st.done ? ` · ${st.ok} správne · ${st.bad} ${plural(st.bad, 'chyba', 'chyby', 'chýb')}` : '');
+            return `<a class="topic" href="#t-${t.id}" data-route="t-${t.id}">${ring(st)}
+              <span class="topic-text"><span class="topic-title">${esc(t.title)}</span><span class="topic-meta">${meta}</span></span></a>`;
+          }).join('')}
+        </div>
+      </section>
+      <footer class="home-foot">
+        <p>Postup sa ukladá v tomto prehliadači. Na inom zariadení alebo v súkromnom okne sa začína odznova.</p>
+        ${resetBlock('all')}
+      </footer>`;
+  }
+
+  /* Výber otázok: téma, všetky, chyby, sporné */
+  function getDeck(r) {
+    if (r === 'vse') return { id: 'vse', title: 'Všetky otázky', qs: Q, mixed: true };
+    if (r === 'chyby') return { id: 'chyby', title: 'Moje chyby', qs: Q.filter(q => S.a[q.n] === 0), mixed: true };
+    if (r === 'sporne') return { id: 'sporne', title: 'Sporné otázky', qs: Q.filter(q => q.r), mixed: true };
+    if (r.startsWith('t-') && T[r.slice(2)]) {
+      const t = T[r.slice(2)];
+      return { id: r, title: t.title, qs: Q.filter(q => q.k === t.id), mixed: false };
+    }
+    return null;
+  }
+
+  function renderDeck() {
+    app.innerHTML = `
+      <a class="back" href="#" data-route="">${ICON_BACK}Späť na témy</a>
+      <header class="deck-head">
+        <h1>${esc(deck.title)}</h1>
+        <div class="deck-progress" id="deck-progress"></div>
+        <p class="done-banner" id="done-banner" hidden></p>
+      </header>
+      <div class="tools">
+        <div class="seg" role="group" aria-label="Ktoré otázky zobraziť" id="filters"></div>
+        <div class="seg" role="group" aria-label="Poradie otázok" id="order"></div>
+        <label class="search">${ICON_SEARCH}<input id="q-search" type="search" placeholder="Hľadať v otázkach" autocomplete="off" aria-label="Hľadať v otázkach"></label>
+      </div>
+      <div class="list" id="list"></div>
+      <div class="deck-foot">${resetBlock('deck')}</div>`;
+    document.getElementById('q-search').value = ui.query;
+    updateDeckHeader();
+    renderOrder();
+    renderList();
+  }
+
+  function updateDeckHeader() {
+    if (!deck) return;
+    const st = stats(deck.qs);
+    document.getElementById('deck-progress').innerHTML = `
+      <p><b>${st.total}</b> ${plural(st.total, 'otázka', 'otázky', 'otázok')} · zodpovedané <b>${st.done}</b> · správne <b>${st.ok}</b> · chyby <b>${st.bad}</b></p>
+      ${bar(st)}`;
+    const banner = document.getElementById('done-banner');
+    if (st.total && st.done === st.total) {
+      banner.hidden = false;
+      banner.textContent = st.ok === st.total
+        ? `Všetkých ${st.total} správne. Výborne.`
+        : `Hotovo: ${st.ok} z ${st.total} správne. Chyby nájdeš vo filtri Chyby.`;
+    } else {
+      banner.hidden = true;
+    }
+    const f = ui.filter[deck.id] || 'all';
+    const counts = {
+      all: st.total,
+      new: st.total - st.done,
+      wrong: st.bad,
+      disp: deck.qs.filter(q => q.r).length,
+    };
+    const labels = { all: 'Všetky', new: 'Nezodpovedané', wrong: 'Chyby', disp: 'Sporné' };
+    const keys = deck.id === 'sporne' ? ['all', 'new', 'wrong'] : ['all', 'new', 'wrong', 'disp'];
+    document.getElementById('filters').innerHTML = keys.map(k =>
+      `<button type="button" data-act="filter" data-v="${k}" aria-pressed="${f === k}">${labels[k]}<span class="n">${counts[k]}</span></button>`
+    ).join('');
+  }
+
+  function renderOrder() {
+    const o = S.order;
+    document.getElementById('order').innerHTML =
+      `<button type="button" data-act="order" data-v="seq" aria-pressed="${o === 'seq'}">Po poradí</button>` +
+      `<button type="button" data-act="order" data-v="rand" aria-pressed="${o === 'rand'}">Náhodne</button>` +
+      (o === 'rand' ? `<button type="button" data-act="order" data-v="reshuffle" aria-pressed="false">Zamiešať znova</button>` : '');
+  }
+
+  function visibleQs() {
+    const f = ui.filter[deck.id] || 'all';
+    let qs = deck.qs;
+    if (f === 'new') qs = qs.filter(q => !answered(q.n));
+    else if (f === 'wrong') qs = qs.filter(q => S.a[q.n] === 0);
+    else if (f === 'disp') qs = qs.filter(q => q.r);
+    const query = ui.query.trim();
+    if (query) {
+      const k = norm(query);
+      qs = qs.filter(q => norm([q.n, q.q, ...(q.o || [])].join(' ')).includes(k));
+    }
+    if (S.order === 'rand') {
+      if (!ui.shuffled[deck.id]) ui.shuffled[deck.id] = shuffle(deck.qs.map(q => q.n));
+      const pos = new Map(ui.shuffled[deck.id].map((n, i) => [n, i]));
+      qs = qs.slice().sort((a, b) => (pos.get(a.n) ?? 0) - (pos.get(b.n) ?? 0));
+    }
+    return qs;
+  }
+
+  function renderList() {
+    const list = document.getElementById('list');
+    const qs = visibleQs();
+    if (qs.length) {
+      list.innerHTML = qs.map(cardHTML).join('');
+      return;
+    }
+    const f = ui.filter[deck.id] || 'all';
+    let msg = 'Tu zatiaľ nie sú žiadne otázky.';
+    if (ui.query.trim()) msg = `Pre „${esc(ui.query.trim())}“ sa nič nenašlo.`;
+    else if (deck.id === 'chyby') msg = 'Zatiaľ žiadne chyby. Keď niektorú otázku zodpovieš zle, objaví sa tu.';
+    else if (f === 'wrong') msg = 'V tomto výbere nie sú žiadne chyby.';
+    else if (f === 'new') msg = 'Všetko je zodpovedané.';
+    list.innerHTML = `<p class="empty">${msg}</p>`;
+  }
+
+  function cardHTML(q) {
+    const v = S.a[q.n];
+    const done = answered(q.n);
+    const multi = !!q.o && q.c.length > 1;
+    const tags = [`<span class="num">č. ${q.n}</span>`];
+    if (deck && deck.mixed) tags.push(`<span class="chip">${esc(T[q.k].title)}</span>`);
+    if (!q.o) tags.push('<span class="chip">otvorená otázka</span>');
+    if (multi) tags.push('<span class="chip">viac správnych odpovedí</span>');
+    if (q.r) tags.push('<span class="chip chip-warn">sporná</span>');
+    if (done) tags.push(`<span class="chip ${v ? 'chip-ok' : 'chip-bad'}">${v ? 'správne' : 'chyba'}</span>`);
+
+    let body = '';
+    if (q.o) {
+      const picks = done ? (S.p[q.n] || []) : [...(selected[q.n] || [])];
+      body += '<div class="opts">' + q.o.map((text, i) => {
+        let cls = 'opt';
+        if (done) {
+          const isC = q.c.includes(i), isP = picks.includes(i);
+          cls += isC && isP ? ' is-correct' : isC ? ' is-missed' : isP ? ' is-wrong' : ' is-dim';
+        } else if (multi && picks.includes(i)) {
+          cls += ' is-selected';
+        }
+        const pressed = multi && !done ? ` aria-pressed="${picks.includes(i)}"` : '';
+        return `<button class="${cls}" type="button" data-act="pick" data-i="${i}"${done ? ' disabled' : ''}${pressed}>` +
+          `<span class="letter">${LET[i]}</span><span class="opt-text">${esc(text)}</span></button>`;
+      }).join('') + '</div>';
+      if (multi && !done) {
+        body += `<div class="actions"><button class="btn" type="button" data-act="check"${picks.length ? '' : ' disabled'}>Vyhodnotiť</button></div>`;
+      }
+      if (done) body += resultHTML(q, v === 1);
+    } else if (done || revealed.has(q.n)) {
+      body += resultHTML(q, done ? v === 1 : null);
+    } else {
+      body += '<div class="actions"><button class="btn" type="button" data-act="reveal">Ukázať odpoveď</button></div>';
+    }
+    return `<article class="card" id="q${q.n}" data-n="${q.n}">
+      <div class="card-tags">${tags.join('')}</div>
+      <p class="qtext">${esc(q.q)}</p>${body}</article>`;
+  }
+
+  function resultHTML(q, ok) {
+    let h = '<div class="result" tabindex="-1">';
+    if (ok !== null) {
+      h += `<p class="verdict ${ok ? 'ok' : 'bad'}" role="status">${ok ? ICON_OK + 'Správne' : ICON_BAD + 'Nesprávne'}</p>`;
+    }
+    if (q.o) {
+      if (!ok) {
+        const correct = q.c.map(i => `${LET[i]}) ${q.o[i]}`).join(', ');
+        h += `<div class="answer"><span class="label">Odpoveď v teste</span><p>${esc(correct)}</p></div>`;
+      }
+    } else {
+      h += `<div class="answer"><span class="label">Odpoveď v teste</span><p>${esc(q.a)}</p></div>`;
+    }
+    if (q.x) h += `<p class="extra">${esc(q.x)}</p>`;
+    if (q.r) h += `<div class="dispute" role="note"><span class="label">${ICON_WARN}Pozor, sporná otázka</span><p>${esc(q.r)}</p></div>`;
+    if (q.e) h += `<div class="expl"><span class="label">Vysvetlenie z vypracovaní</span><p>${esc(q.e)}</p></div>`;
+    if (q.d) h += `<p class="edit-note">Poznámka k úprave: ${esc(q.d)}</p>`;
+    if (q.s) h += `<p class="src">Vypracovania, skupina ${groupOf(q.s)}, riadky ${esc(q.s)} v prepise</p>`;
+    if (!q.o && ok === null) {
+      h += `<div class="actions"><span class="self-q">Ako to dopadlo?</span>
+        <button class="btn btn-ok" type="button" data-act="self-ok">Mám správne</button>
+        <button class="btn btn-bad" type="button" data-act="self-bad">Mám zle</button></div>`;
+    } else {
+      h += '<div class="actions"><button class="btn-quiet" type="button" data-act="again">Skúsiť znova</button></div>';
+    }
+    return h + '</div>';
+  }
+
+  function rerenderCard(n, graded) {
+    const old = document.getElementById('q' + n);
+    if (!old) return;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = cardHTML(byN[n]);
+    const fresh = tmp.firstElementChild;
+    if (graded) fresh.classList.add('just-graded');
+    old.replaceWith(fresh);
+    const target = fresh.querySelector('.result') || fresh.querySelector('button:not(:disabled)');
+    if (target) target.focus({ preventScroll: true });
+  }
+
+  function grade(q, ok, picks) {
+    S.a[q.n] = ok ? 1 : 0;
+    if (picks) S.p[q.n] = picks; else delete S.p[q.n];
+    if (ok) { S.streak++; if (S.streak > S.best) S.best = S.streak; }
+    else S.streak = 0;
+    save();
+    updateTop();
+    updateDeckHeader();
+  }
+
+  /* Ovládanie */
+  document.addEventListener('click', e => {
+    const link = e.target.closest('[data-route]');
+    if (link) { e.preventDefault(); go(link.dataset.route); return; }
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const act = btn.dataset.act;
+
+    if (act.startsWith('reset-')) {
+      const box = btn.closest('.reset');
+      const confirmBox = box.querySelector('.reset-confirm');
+      const ask = box.querySelector('[data-act="reset-ask"]');
+      if (act === 'reset-ask') { ask.hidden = true; confirmBox.hidden = false; confirmBox.querySelector('[data-act="reset-no"]').focus(); }
+      else if (act === 'reset-no') { confirmBox.hidden = true; ask.hidden = false; ask.focus(); }
+      else if (box.dataset.scope === 'all') {
+        S = { a: {}, p: {}, streak: 0, best: 0, order: S.order };
+        revealed.clear();
+        save(); updateTop(); renderHome();
+      } else {
+        for (const q of deck.qs) { delete S.a[q.n]; delete S.p[q.n]; revealed.delete(q.n); delete selected[q.n]; }
+        save(); renderDeck();
+      }
+      return;
+    }
+    if (act === 'filter') { ui.filter[deck.id] = btn.dataset.v; updateDeckHeader(); renderList(); return; }
+    if (act === 'order') {
+      if (btn.dataset.v === 'reshuffle') ui.shuffled[deck.id] = null;
+      else { S.order = btn.dataset.v; save(); }
+      renderOrder(); renderList(); return;
+    }
+
+    const card = btn.closest('.card');
+    if (!card) return;
+    const n = +card.dataset.n;
+    const q = byN[n];
+    if (act === 'pick') {
+      if (answered(n)) return;
+      const i = +btn.dataset.i;
+      if (q.c.length > 1) {
+        const set = selected[n] || (selected[n] = new Set());
+        set.has(i) ? set.delete(i) : set.add(i);
+        rerenderCard(n, false);
+        const again = document.querySelector(`#q${n} [data-act="pick"][data-i="${i}"]`);
+        if (again) again.focus({ preventScroll: true });
+      } else {
+        grade(q, q.c[0] === i, [i]);
+        rerenderCard(n, true);
+      }
+    } else if (act === 'check') {
+      const picks = [...(selected[n] || [])].sort((a, b) => a - b);
+      const ok = picks.length === q.c.length && q.c.every(c => picks.includes(c));
+      delete selected[n];
+      grade(q, ok, picks);
+      rerenderCard(n, true);
+    } else if (act === 'reveal') {
+      revealed.add(n);
+      rerenderCard(n, false);
+    } else if (act === 'self-ok' || act === 'self-bad') {
+      revealed.delete(n);
+      grade(q, act === 'self-ok');
+      rerenderCard(n, true);
+    } else if (act === 'again') {
+      delete S.a[n]; delete S.p[n]; delete selected[n]; revealed.delete(n);
+      save(); updateDeckHeader();
+      rerenderCard(n, false);
+    }
+  });
+
+  let searchTimer = 0;
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'q-search') return;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { ui.query = e.target.value; renderList(); }, 140);
+  });
+
+  const toTop = document.getElementById('to-top');
+  toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  window.addEventListener('scroll', () => { toTop.hidden = window.scrollY < 900; }, { passive: true });
+
+  function render(r) {
+    route = r;
+    ui.query = '';
+    deck = r ? getDeck(r) : null;
+    if (deck) renderDeck(); else { route = ''; renderHome(); }
+    window.scrollTo(0, 0);
+  }
+  function go(r) {
+    if (location.hash.slice(1) !== r) {
+      try { location.hash = r; } catch (e) { /* bez hash navigácie stačí priame vykreslenie */ }
+    }
+    if (r !== route) render(r);
+  }
+  window.addEventListener('hashchange', () => {
+    const r = location.hash.slice(1);
+    if (r !== route) render(r);
+  });
+
+  updateTop();
+  render(location.hash.slice(1));
+})();
+</script>
